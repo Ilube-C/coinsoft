@@ -1,0 +1,246 @@
+{
+  "coins": [
+    {
+      "id": "ROM_AUR_001",
+      "catalog_ref": "RIC I 207",
+      "name": "Aureus",
+      "authority": "Augustus",
+      "precise_dating": {"start_year": -19, "end_year": -16, "certainty": "high"},
+      "mint": "Lugdunum",
+      "mint_coordinates": {"lat": 45.7640, "lon": 4.8357},
+      "denomination": "Aureus", 
+      "material": "Gold",
+      "fineness": 0.98,
+      "measurements": {
+        "weight_g": 7.87,
+        "diameter_mm": 19.4,
+        "thickness_mm": 1.8,
+        "die_axis": 180
+      },
+      "condition": {"wear_grade": "VF", "damage": "none", "patina": "minimal"},
+      "obverse": {
+        "legend": "AVGVSTVS DIVI F",
+        "description": "Head of Augustus right, laureate",
+        "iconography_tags": ["laureate_head", "portrait", "imperial"]
+      },
+      "reverse": {
+        "legend": "C CAES AVGF DOMIT AN",
+        "description": "Gaius and Lucius Caesar standing facing, each togate and holding shield and spear",
+        "iconography_tags": ["standing_figures", "shields", "spears", "togae"]
+      },
+      "find_context": {
+        "site": "Vienne settlement",
+        "coordinates": {"lat": 45.5258, "lon": 4.8763},
+        "stratigraphy": "Layer III, Roman villa complex",
+        "associated_finds": ["terra sigillata", "bronze coins", "glass vessels"],
+        "excavation_year": 2019,
+        "context_type": "domestic_deposit"
+      },
+      "rarity_index": 8.5,
+      "economic_importance": "high",
+      "archaeological_significance": "indicates high-status settlement with imperial connections",
+      "provenance": [
+        {"date": "2019", "event": "archaeological_excavation", "location": "Vienne"},
+        {"date": "2020", "event": "academic_study", "institution": "Lyon University"}
+      ],
+      "references": ["Giard 1988: 67", "Harl 1996: 234"],
+      "images": {"obverse": "images/ROM_AUR_001_obv.jpg", "reverse": "images/ROM_AUR_001_rev.jpg"},
+      "notes": "Exceptional preservation, minimal wear suggests rapid burial"
+    },
+    {
+      "id": "GRK_TET_001", 
+      "catalog_ref": "Kroll 8",
+      "name": "Tetradrachm",
+      "authority": "Athens",
+      "precise_dating": {"start_year": -440, "end_year": -430, "certainty": "medium"},
+      "mint": "Athens",
+      "mint_coordinates": {"lat": 37.9755, "lon": 23.7348},
+      "denomination": "Tetradrachm",
+      "material": "Silver",
+      "fineness": 0.97,
+      "measurements": {
+        "weight_g": 17.18,
+        "diameter_mm": 24.7,
+        "thickness_mm": 2.2,
+        "die_axis": 15
+      },
+      "condition": {"wear_grade": "EF", "damage": "edge_chip", "patina": "dark_toning"},
+      "obverse": {
+        "legend": "",
+        "description": "Head of Athena right, wearing crested helmet decorated with three olive leaves",
+        "iconography_tags": ["athena", "helmet", "olive_leaves", "goddess"]
+      },
+      "reverse": {
+        "legend": "ΑΘΕ", 
+        "description": "Owl standing right, head facing; olive branch behind, all within incuse square",
+        "iconography_tags": ["owl", "olive_branch", "incuse_square", "facing_head"]
+      },
+      "find_context": {
+        "site": "Sanctuary of Poseidon, Sounion",
+        "coordinates": {"lat": 37.6553, "lon": 24.0197},
+        "stratigraphy": "Votive deposit, altar foundation",
+        "associated_finds": ["bronze dedications", "pottery sherds", "marble fragments"],
+        "excavation_year": 2017,
+        "context_type": "ritual_deposit"
+      },
+      "rarity_index": 6.2,
+      "economic_importance": "very_high",
+      "archaeological_significance": "demonstrates Athenian monetary dominance and religious practice",
+      "provenance": [
+        {"date": "2017", "event": "archaeological_excavation", "location": "Sounion"},
+        {"date": "2018", "event": "numismatic_analysis", "institution": "Athens Numismatic Museum"}
+      ],
+      "references": ["Kraay 1976: 67", "Price 1979: 45"],
+      "images": {"obverse": "images/GRK_TET_001_obv.jpg", "reverse": "images/GRK_TET_001_rev.jpg"},
+      "notes": "Sharp strike, full square visible, typical of mid-5th century production"
+    },
+    {
+      "id": "MED_PEN_001",
+      "catalog_ref": "Withers 3a",
+      "name": "Silver Penny",
+      "authority": "Edward I",
+      "precise_dating": {"start_year": 1279, "end_year": 1307, "certainty": "high"},
+      "mint": "London",
+      "mint_coordinates": {"lat": 51.5074, "lon": -0.1278},
+      "denomination": "Penny",
+      "material": "Silver", 
+      "fineness": 0.925,
+      "measurements": {
+        "weight_g": 1.34,
+        "diameter_mm": 18.3,
+        "thickness_mm": 0.9,
+        "die_axis": 90
+      },
+      "condition": {"wear_grade": "VF", "damage": "slight_bend", "patina": "toned"},
+      "obverse": {
+        "legend": "EDWR ANGL DNS HYB",
+        "description": "Crowned bust of Edward I facing, holding sceptre",
+        "iconography_tags": ["crown", "facing_bust", "sceptre", "royal"]
+      },
+      "reverse": {
+        "legend": "CIVI TAS LON DON",
+        "description": "Long cross pattée with pellets in angles, extending to rim",
+        "iconography_tags": ["long_cross", "pellets", "pattee", "extending"]
+      },
+      "find_context": {
+        "site": "Medieval settlement, Cheapside",
+        "coordinates": {"lat": 51.5155, "lon": -0.0922},
+        "stratigraphy": "Layer V, medieval midden",
+        "associated_finds": ["pottery vessels", "bone artifacts", "leather shoes"],
+        "excavation_year": 2021,
+        "context_type": "urban_refuse"
+      },
+      "rarity_index": 3.8,
+      "economic_importance": "medium",
+      "archaeological_significance": "evidences active medieval London trade",
+      "provenance": [
+        {"date": "2021", "event": "commercial_excavation", "location": "London"},
+        {"date": "2022", "event": "analysis", "institution": "Museum of London"}
+      ],
+      "references": ["North 1994: 102", "Stewart 1967: 89"],
+      "images": {"obverse": "images/MED_PEN_001_obv.jpg", "reverse": "images/MED_PEN_001_rev.jpg"},
+      "notes": "Typical circulation wear, slight bend from medieval use"
+    },
+    {
+      "id": "CEL_STA_001",
+      "catalog_ref": "LT 8778",
+      "name": "Gold Stater",
+      "authority": "Ambiani tribe", 
+      "precise_dating": {"start_year": -60, "end_year": -50, "certainty": "medium"},
+      "mint": "Northern Gaul",
+      "mint_coordinates": {"lat": 50.1109, "lon": 1.8367},
+      "denomination": "Stater",
+      "material": "Gold",
+      "fineness": 0.85,
+      "measurements": {
+        "weight_g": 6.83,
+        "diameter_mm": 16.8,
+        "thickness_mm": 2.4,
+        "die_axis": 270
+      },
+      "condition": {"wear_grade": "AU", "damage": "none", "patina": "lustrous"},
+      "obverse": {
+        "legend": "",
+        "description": "Stylized head right with crossed bands in hair, Celtic art style",
+        "iconography_tags": ["stylized_head", "crossed_bands", "celtic_style", "abstract"]
+      },
+      "reverse": {
+        "legend": "",
+        "description": "Horse prancing right, wheel above, pellets below",
+        "iconography_tags": ["horse", "wheel", "pellets", "prancing", "solar_symbol"]
+      },
+      "find_context": {
+        "site": "Oppidum of Bibracte",
+        "coordinates": {"lat": 47.0664, "lon": 4.0164},
+        "stratigraphy": "Hoard context, storage pit",
+        "associated_finds": ["bronze torcs", "iron weapons", "pottery"],
+        "excavation_year": 2020,
+        "context_type": "hoard_deposit"
+      },
+      "rarity_index": 9.1,
+      "economic_importance": "very_high",
+      "archaeological_significance": "demonstrates pre-Roman Gallic monetary systems and tribal identity",
+      "provenance": [
+        {"date": "2020", "event": "archaeological_excavation", "location": "Bibracte"},
+        {"date": "2021", "event": "specialist_analysis", "institution": "CNRS Paris"}
+      ],
+      "references": ["Scheers 1977: 234", "Gruel 1989: 145"],
+      "images": {"obverse": "images/CEL_STA_001_obv.jpg", "reverse": "images/CEL_STA_001_rev.jpg"},
+      "notes": "Exceptional preservation, likely hoarded shortly after minting"
+    },
+    {
+      "id": "BYZ_SOL_001",
+      "catalog_ref": "DOC 9a",
+      "name": "Gold Solidus",
+      "authority": "Justinian I",
+      "precise_dating": {"start_year": 527, "end_year": 565, "certainty": "high"},
+      "mint": "Constantinople",
+      "mint_coordinates": {"lat": 41.0082, "lon": 28.9784},
+      "denomination": "Solidus",
+      "material": "Gold",
+      "fineness": 0.95,
+      "measurements": {
+        "weight_g": 4.41,
+        "diameter_mm": 21.2,
+        "thickness_mm": 1.6,
+        "die_axis": 0
+      },
+      "condition": {"wear_grade": "VF", "damage": "edge_filing", "patina": "bright"},
+      "obverse": {
+        "legend": "D N IVSTINIANVS PP AVG",
+        "description": "Helmeted bust of Justinian facing, holding globe cruciger and shield",
+        "iconography_tags": ["helmet", "globe_cruciger", "shield", "imperial", "facing_bust"]
+      },
+      "reverse": {
+        "legend": "VICTORIA AVGGG",
+        "description": "Victory standing left, holding long cross and globe cruciger; CONOB in exergue",
+        "iconography_tags": ["victory", "cross", "globe", "conob", "christian"]
+      },
+      "find_context": {
+        "site": "Basilica of San Vitale, Ravenna",
+        "coordinates": {"lat": 44.4194, "lon": 12.1969},
+        "stratigraphy": "Foundation deposit beneath altar",
+        "associated_finds": ["liturgical vessels", "marble fragments", "glass tesserae"],
+        "excavation_year": 2018,
+        "context_type": "foundation_deposit"
+      },
+      "rarity_index": 7.3,
+      "economic_importance": "very_high",
+      "archaeological_significance": "demonstrates Byzantine imperial presence and Christian imperial ideology",
+      "provenance": [
+        {"date": "2018", "event": "restoration_excavation", "location": "Ravenna"},
+        {"date": "2019", "event": "conservation", "institution": "Vatican Museums"}
+      ],
+      "references": ["Hahn 1973: 234", "Hendy 1985: 145"],
+      "images": {"obverse": "images/BYZ_SOL_001_obv.jpg", "reverse": "images/BYZ_SOL_001_rev.jpg"},
+      "notes": "Edge filing suggests Byzantine weight adjustment practices"
+    }
+  ],
+  "metadata": {
+    "database_version": "2.0_academic",
+    "last_updated": "2026-02-20",
+    "total_records": 5,
+    "geographical_coverage": "Europe_Mediterranean",
+    "chronological_range": {"earliest": -440, "latest": 565}
+  }
+}
