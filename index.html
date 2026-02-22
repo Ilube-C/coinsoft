@@ -3,1180 +3,1222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CoinSoft Academic Database</title>
+    <title>CoinSoft Archaeological Database</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f8f9fa;
-            color: #333;
-            font-size: 13px;
+        :root {
+            --bg: #0f1419; --bg2: #1a1f2e; --bg3: #232b3e; --bg4: #2d3654;
+            --text: #e4e8f0; --text2: #8899b0; --accent: #4ea8de; --accent2: #3d8ec9;
+            --gold: #d4a843; --silver: #a0aec0; --bronze: #b87333;
+            --success: #48bb78; --danger: #fc5c65; --warn: #f6ad55;
+            --border: #2d3654; --shadow: rgba(0,0,0,0.4);
         }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
         
         .header {
-            background: #2c3e50;
-            color: white;
-            padding: 0.8rem 1.2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #34495e;
+            background: linear-gradient(135deg, #1a1f2e 0%, #232b3e 100%);
+            padding: 0.7rem 1.2rem;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 100;
         }
-        
-        .header h1 { font-size: 1.4rem; font-weight: 600; }
-        
-        .header-controls {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
+        .header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }
+        .header h1 span { color: var(--gold); }
+        .header-controls { display: flex; gap: 0.5rem; align-items: center; }
         
         .btn {
-            background: #3498db;
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: background 0.2s;
+            background: var(--bg3); color: var(--text); border: 1px solid var(--border);
+            padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer; font-size: 12px;
+            transition: all 0.15s; font-weight: 500;
         }
+        .btn:hover { background: var(--bg4); border-color: var(--accent); }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn.primary:hover { background: var(--accent2); }
+        .btn.success { background: var(--success); border-color: var(--success); color: #fff; }
+        .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+        .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-sm { padding: 0.3rem 0.6rem; font-size: 11px; }
         
-        .btn:hover { background: #2980b9; }
-        .btn.success { background: #27ae60; }
-        .btn.success:hover { background: #219a52; }
-        .btn.secondary { background: #7f8c8d; }
-        .btn.secondary:hover { background: #6c7b7d; }
-        
-        .main-container {
-            display: flex;
-            height: calc(100vh - 60px);
+        .tab-bar {
+            display: flex; gap: 0; background: var(--bg2); border-bottom: 1px solid var(--border);
+            padding: 0 1rem;
         }
+        .tab-btn {
+            padding: 0.7rem 1.5rem; background: none; border: none; color: var(--text2);
+            cursor: pointer; font-size: 13px; font-weight: 600; position: relative;
+            transition: color 0.15s; border-bottom: 2px solid transparent;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
         
-        /* Mobile sidebar toggle */
+        .main-container { display: flex; height: calc(100vh - 90px); }
+        
         .sidebar-toggle {
-            display: none;
-            position: fixed;
-            bottom: 1rem;
-            left: 1rem;
-            z-index: 999;
-            background: #2c3e50;
-            color: white;
-            border: none;
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            font-size: 20px;
-            cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            display: none; position: fixed; bottom: 1rem; left: 1rem; z-index: 999;
+            background: var(--accent); color: white; border: none;
+            width: 48px; height: 48px; border-radius: 50%; font-size: 20px;
+            cursor: pointer; box-shadow: 0 4px 12px var(--shadow);
         }
         
         .sidebar {
-            width: 280px;
-            background: white;
-            border-right: 1px solid #dee2e6;
-            overflow-y: auto;
-            transition: transform 0.3s ease;
+            width: 260px; background: var(--bg2); border-right: 1px solid var(--border);
+            overflow-y: auto; flex-shrink: 0; transition: transform 0.3s;
         }
         
-        .content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
+        .content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
         
         .toolbar {
-            background: white;
-            padding: 0.8rem 1.2rem;
-            border-bottom: 1px solid #dee2e6;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
+            background: var(--bg2); padding: 0.6rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; gap: 0.8rem;
         }
-        
-        .search-box { flex: 1; max-width: 400px; }
-        
+        .search-box { flex: 1; max-width: 400px; position: relative; }
         .search-box input {
-            width: 100%;
-            padding: 0.5rem;
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            font-size: 13px;
+            width: 100%; padding: 0.5rem 0.8rem 0.5rem 2rem;
+            background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+            color: var(--text); font-size: 13px;
         }
-        
-        .view-controls { display: flex; gap: 0.5rem; }
+        .search-box input:focus { outline: none; border-color: var(--accent); }
+        .search-box::before { content: '🔍'; position: absolute; left: 0.6rem; top: 50%; transform: translateY(-50%); font-size: 12px; }
         
         .stats-bar {
-            background: #e9ecef;
-            padding: 0.5rem 1.2rem;
-            font-size: 12px;
-            color: #6c757d;
-            border-bottom: 1px solid #dee2e6;
+            background: var(--bg); padding: 0.4rem 1rem; font-size: 11px;
+            color: var(--text2); border-bottom: 1px solid var(--border);
         }
         
-        .filter-section {
-            padding: 1rem;
-            border-bottom: 1px solid #dee2e6;
-        }
-        
-        .filter-section h3 {
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 0.8rem;
-            color: #495057;
-        }
-        
-        .filter-group { margin-bottom: 1rem; }
-        
-        .filter-group label {
-            display: block;
-            font-size: 12px;
-            color: #6c757d;
-            margin-bottom: 0.3rem;
-        }
-        
+        .filter-section { padding: 0.8rem; border-bottom: 1px solid var(--border); }
+        .filter-section h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); margin-bottom: 0.6rem; }
+        .filter-group { margin-bottom: 0.6rem; }
+        .filter-group label { display: block; font-size: 11px; color: var(--text2); margin-bottom: 0.2rem; }
         .filter-group input, .filter-group select {
-            width: 100%;
-            padding: 0.4rem;
-            border: 1px solid #ced4da;
-            border-radius: 3px;
-            font-size: 12px;
+            width: 100%; padding: 0.35rem 0.5rem; background: var(--bg);
+            border: 1px solid var(--border); border-radius: 4px; color: var(--text); font-size: 12px;
         }
-        
-        .range-inputs { display: flex; gap: 0.5rem; }
+        .filter-group input:focus, .filter-group select:focus { outline: none; border-color: var(--accent); }
+        .range-inputs { display: flex; gap: 0.4rem; }
         .range-inputs input { flex: 1; }
-        
         .checkbox-group { max-height: 120px; overflow-y: auto; }
+        .checkbox-item { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem; font-size: 12px; }
+        .checkbox-item input[type="checkbox"] { width: auto; accent-color: var(--accent); }
         
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.3rem;
-            font-size: 12px;
-        }
-        
-        .checkbox-item input[type="checkbox"] { width: auto; }
-        
-        .table-container {
-            flex: 1;
-            overflow: auto;
-            background: white;
-        }
-        
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-        }
-        
+        .table-container { flex: 1; overflow: auto; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
         .data-table th {
-            background: #f8f9fa;
-            padding: 0.6rem 0.8rem;
-            text-align: left;
-            border-bottom: 2px solid #dee2e6;
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-            cursor: pointer;
-            user-select: none;
+            background: var(--bg2); padding: 0.6rem 0.7rem; text-align: left;
+            border-bottom: 1px solid var(--border); font-weight: 600; font-size: 11px;
+            text-transform: uppercase; letter-spacing: 0.03em; color: var(--text2);
+            position: sticky; top: 0; cursor: pointer; user-select: none; z-index: 10;
         }
+        .data-table th:hover { color: var(--text); }
+        .data-table th.sortable::after { content: ' ↕'; color: var(--bg4); }
+        .data-table th.sort-asc::after { content: ' ↑'; color: var(--accent); }
+        .data-table th.sort-desc::after { content: ' ↓'; color: var(--accent); }
+        .data-table td { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .data-table tr:hover { background: var(--bg3); }
+        .data-table tr.selected { background: rgba(78,168,222,0.1); }
         
-        .data-table th:hover { background: #e9ecef; }
-        .data-table th.sortable::after { content: ' ↕'; color: #adb5bd; }
-        .data-table th.sort-asc::after { content: ' ↑'; color: #007bff; }
-        .data-table th.sort-desc::after { content: ' ↓'; color: #007bff; }
-        
-        .data-table td {
-            padding: 0.5rem 0.8rem;
-            border-bottom: 1px solid #f1f3f4;
-            vertical-align: top;
-        }
-        
-        .data-table tr:hover { background: #f8f9fa; }
-        .data-table tr.selected { background: #e3f2fd; }
-        
-        .coin-id {
-            font-family: 'Courier New', monospace;
-            font-weight: 600;
-            color: #007bff;
-            cursor: pointer;
-        }
+        .coin-id { font-family: 'JetBrains Mono', 'Fira Code', monospace; font-weight: 600; color: var(--accent); cursor: pointer; font-size: 11px; }
         .coin-id:hover { text-decoration: underline; }
         
-        .material-gold { color: #f39c12; font-weight: 600; }
-        .material-silver { color: #7f8c8d; font-weight: 600; }
-        .material-bronze { color: #8b4513; font-weight: 600; }
+        .material-gold { color: var(--gold); font-weight: 600; }
+        .material-silver { color: var(--silver); font-weight: 600; }
+        .material-bronze { color: var(--bronze); font-weight: 600; }
         
         .badge {
-            background: #6c757d;
-            color: white;
-            padding: 0.2rem 0.5rem;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 500;
+            display: inline-block; padding: 0.15rem 0.5rem; border-radius: 10px;
+            font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
         }
-        .badge.high { background: #dc3545; }
-        .badge.medium { background: #ffc107; color: #212529; }
-        .badge.low { background: #28a745; }
+        .badge.high { background: rgba(252,92,101,0.15); color: var(--danger); }
+        .badge.medium { background: rgba(246,173,85,0.15); color: var(--warn); }
+        .badge.low { background: rgba(72,187,120,0.15); color: var(--success); }
+        .badge.grade { background: var(--bg4); color: var(--text); }
         
-        .selected-items {
-            background: #fff3cd;
-            padding: 0.5rem 1.2rem;
-            border-bottom: 1px solid #dee2e6;
-            font-size: 12px;
+        .coin-thumb {
+            width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--border); background: var(--bg3); cursor: pointer;
+        }
+        .coin-thumb-placeholder {
+            width: 36px; height: 36px; border-radius: 50%; background: var(--bg3);
+            border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: var(--text2);
         }
         
+        .selected-bar {
+            background: rgba(78,168,222,0.1); padding: 0.5rem 1rem;
+            border-bottom: 1px solid var(--border); font-size: 12px;
+            display: flex; align-items: center; gap: 0.8rem;
+        }
+        
+        /* Modal */
         .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 1000; backdrop-filter: blur(4px);
         }
-        
         .modal-content {
-            background: white;
-            margin: 2% auto;
-            padding: 2rem;
-            width: 90%;
-            max-width: 1000px;
-            border-radius: 8px;
-            max-height: 90vh;
-            overflow-y: auto;
+            background: var(--bg2); margin: 2vh auto; padding: 0; width: 92%; max-width: 1000px;
+            border-radius: 12px; max-height: 96vh; overflow-y: auto;
+            border: 1px solid var(--border); box-shadow: 0 20px 60px var(--shadow);
         }
-        
-        .close {
-            float: right;
-            font-size: 24px;
-            font-weight: bold;
-            cursor: pointer;
-            color: #adb5bd;
+        .modal-header {
+            padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; background: var(--bg2); z-index: 10; border-radius: 12px 12px 0 0;
         }
-        .close:hover { color: #495057; }
+        .modal-header h2 { font-size: 1.1rem; font-weight: 700; }
+        .modal-body { padding: 1.5rem; }
+        .close { font-size: 22px; cursor: pointer; color: var(--text2); background: none; border: none; padding: 0.3rem; }
+        .close:hover { color: var(--text); }
         
-        .coin-detail-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-            margin-top: 1rem;
-        }
-        
-        .detail-section h4 {
-            border-bottom: 2px solid #dee2e6;
-            padding-bottom: 0.5rem;
-            margin-bottom: 1rem;
-            color: #495057;
-        }
-        
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .detail-section { }
+        .detail-section h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
         .detail-table { width: 100%; }
-        .detail-table td {
-            padding: 0.3rem 0;
-            border-bottom: 1px solid #f1f3f4;
+        .detail-table td { padding: 0.3rem 0; border-bottom: 1px solid rgba(45,54,84,0.5); font-size: 12px; }
+        .detail-table td:first-child { font-weight: 600; color: var(--text2); width: 40%; }
+        
+        .coin-image-large {
+            width: 100%; max-height: 250px; object-fit: contain; border-radius: 8px;
+            background: var(--bg); border: 1px solid var(--border); margin-bottom: 1rem;
         }
-        .detail-table td:first-child {
-            font-weight: 600;
-            color: #6c757d;
-            width: 40%;
+        .coin-image-placeholder {
+            width: 100%; height: 180px; background: var(--bg); border-radius: 8px;
+            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            color: var(--text2); font-size: 14px; margin-bottom: 1rem;
         }
         
-        .comparison-view { display: none; }
+        .find-mini-card {
+            background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+            padding: 0.8rem; margin-bottom: 0.5rem; cursor: pointer; transition: all 0.15s;
+            display: flex; gap: 0.8rem; align-items: center;
+        }
+        .find-mini-card:hover { border-color: var(--accent); background: var(--bg3); }
+        .find-mini-card img { width: 50px; height: 50px; border-radius: 6px; object-fit: cover; background: var(--bg3); }
+        .find-mini-card .info { flex: 1; min-width: 0; }
+        .find-mini-card .info .id { font-weight: 700; color: var(--accent); font-size: 11px; }
+        .find-mini-card .info .meta { color: var(--text2); font-size: 11px; }
         
+        /* Map */
+        .map-container { flex: 1; display: none; position: relative; }
+        #map { width: 100%; height: 100%; }
+        .leaflet-popup-content-wrapper { background: var(--bg2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
+        .leaflet-popup-tip { background: var(--bg2); }
+        .leaflet-popup-content { font-size: 12px; }
+        .leaflet-popup-content .popup-id { font-weight: 700; color: var(--accent); }
+        
+        /* Comparison */
+        .comparison-container { flex: 1; overflow: auto; display: none; padding: 1.5rem; }
         .comparison-table { width: 100%; border-collapse: collapse; }
-        .comparison-table th {
-            background: #2c3e50;
-            color: white;
-            padding: 0.8rem;
-            text-align: left;
-        }
-        .comparison-table td {
-            padding: 0.5rem 0.8rem;
-            border-bottom: 1px solid #dee2e6;
-            vertical-align: top;
-        }
+        .comparison-table th { background: var(--bg3); color: var(--accent); padding: 0.7rem; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+        .comparison-table td { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); font-size: 12px; }
+        .comparison-table tr:hover { background: var(--bg3); }
+        .diff-highlight { background: rgba(246,173,85,0.15); }
         
-        .no-data {
-            text-align: center;
-            padding: 3rem;
-            color: #6c757d;
-        }
+        /* Variance */
+        .variance-section { margin-top: 1.5rem; }
+        .variance-bar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+        .variance-fill { height: 14px; border-radius: 3px; background: var(--accent); min-width: 2px; }
+        .variance-marker { width: 3px; height: 18px; background: var(--danger); position: absolute; }
+        .variance-stat { font-size: 11px; color: var(--text2); }
+        .variance-value { font-weight: 600; font-size: 12px; min-width: 50px; text-align: right; }
         
-        /* Statistics view */
-        .statistics-view { display: none; padding: 2rem; overflow-y: auto; flex: 1; }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-        }
-        .stat-card {
-            background: white;
-            border-radius: 8px;
-            padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-        .stat-card h4 {
-            margin-bottom: 1rem;
-            color: #495057;
-            border-bottom: 2px solid #dee2e6;
-            padding-bottom: 0.5rem;
-        }
-        .stat-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 0.3rem 0;
-            border-bottom: 1px solid #f1f3f4;
-            font-size: 13px;
-        }
-        .stat-row .label { color: #6c757d; }
+        /* Statistics */
+        .statistics-container { flex: 1; overflow: auto; display: none; padding: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+        .stat-card { background: var(--bg2); border-radius: 8px; padding: 1.2rem; border: 1px solid var(--border); }
+        .stat-card h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
+        .stat-row { display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid rgba(45,54,84,0.3); font-size: 12px; }
+        .stat-row .label { color: var(--text2); }
         .stat-row .value { font-weight: 600; }
-        .stat-bar {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.4rem;
-        }
-        .stat-bar-fill {
-            height: 18px;
-            background: #3498db;
-            border-radius: 3px;
-            min-width: 2px;
-        }
-        .stat-bar-label { font-size: 12px; color: #6c757d; min-width: 80px; }
-        .stat-bar-value { font-size: 12px; font-weight: 600; }
+        .stat-bar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+        .stat-bar-fill { height: 16px; border-radius: 3px; min-width: 2px; }
+        .stat-bar-label { font-size: 11px; color: var(--text2); min-width: 90px; }
+        .stat-bar-value { font-size: 11px; font-weight: 600; }
         
-        /* Loading spinner */
-        .loading-overlay {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 4rem;
-            gap: 1rem;
-        }
-        .spinner {
-            width: 40px; height: 40px;
-            border: 4px solid #dee2e6;
-            border-top-color: #3498db;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
+        .loading-overlay { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem; gap: 1rem; }
+        .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
+        .no-data { text-align: center; padding: 3rem; color: var(--text2); }
+        
+        .tag { display: inline-block; background: var(--bg4); color: var(--text2); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 10px; margin: 0.1rem; }
+        
+        .type-link { color: var(--gold); cursor: pointer; font-weight: 600; }
+        .type-link:hover { text-decoration: underline; }
         
         @media (max-width: 1024px) {
             .sidebar-toggle { display: block; }
-            
             .main-container { position: relative; }
-            
             .sidebar {
-                position: fixed;
-                top: 60px;
-                left: 0;
-                bottom: 0;
-                z-index: 998;
-                transform: translateX(-100%);
-                box-shadow: 2px 0 8px rgba(0,0,0,0.2);
-                width: 280px;
+                position: fixed; top: 90px; left: 0; bottom: 0; z-index: 998;
+                transform: translateX(-100%); box-shadow: 4px 0 16px var(--shadow); width: 260px;
             }
-            
             .sidebar.open { transform: translateX(0); }
-            
-            .sidebar-overlay {
-                display: none;
-                position: fixed;
-                top: 60px; left: 0; right: 0; bottom: 0;
-                background: rgba(0,0,0,0.3);
-                z-index: 997;
-            }
+            .sidebar-overlay { display: none; position: fixed; top: 90px; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 997; }
             .sidebar-overlay.open { display: block; }
-            
-            .coin-detail-grid { grid-template-columns: 1fr; }
+            .detail-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .header { padding: 0.5rem 0.8rem; }
+            .header h1 { font-size: 1rem; }
+            .header-controls { gap: 0.3rem; }
+            .btn { padding: 0.35rem 0.6rem; font-size: 11px; }
+            .tab-btn { padding: 0.5rem 0.8rem; font-size: 12px; }
         }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>CoinSoft Academic Database</h1>
+        <h1>🪙 Coin<span>Soft</span> Archaeological Database</h1>
         <div class="header-controls">
-            <button class="btn" onclick="exportData('csv')">Export CSV</button>
-            <button class="btn" onclick="exportData('json')">Export JSON</button>
-            <button class="btn success" onclick="toggleView('comparison')" id="compareBtn" disabled>Compare Selected</button>
+            <button class="btn" onclick="exportData('csv')">📥 CSV</button>
+            <button class="btn" onclick="exportData('json')">📥 JSON</button>
+            <button class="btn success" onclick="showComparison()" id="compareBtn" disabled>Compare</button>
         </div>
     </div>
     
-    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+    <div class="tab-bar">
+        <button class="tab-btn active" data-tab="types" onclick="switchTab('types')">Coin Types</button>
+        <button class="tab-btn" data-tab="finds" onclick="switchTab('finds')">Finds</button>
+        <button class="tab-btn" data-tab="map" onclick="switchTab('map')">Map</button>
+        <button class="tab-btn" data-tab="statistics" onclick="switchTab('statistics')">Statistics</button>
+    </div>
+    
+    <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
     
     <div class="main-container">
         <div class="sidebar" id="sidebar">
             <div class="filter-section">
-                <h3>Search & Filter</h3>
+                <h3>Search</h3>
                 <div class="filter-group">
-                    <label>General Search</label>
                     <input type="text" id="generalSearch" placeholder="Search all fields...">
                 </div>
             </div>
-            
             <div class="filter-section">
                 <h3>Date Range</h3>
                 <div class="filter-group">
-                    <label>Year Range</label>
                     <div class="range-inputs">
-                        <input type="number" id="yearMin" placeholder="Start year" min="-500" max="2000">
-                        <input type="number" id="yearMax" placeholder="End year" min="-500" max="2000">
+                        <input type="number" id="yearMin" placeholder="From">
+                        <input type="number" id="yearMax" placeholder="To">
                     </div>
+                    <label style="margin-top:0.2rem">Use negative for BC</label>
                 </div>
             </div>
-            
             <div class="filter-section">
-                <h3>Physical Properties</h3>
+                <h3>Material</h3>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" id="mat-gold" value="Gold"><label for="mat-gold">🟡 Gold</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="mat-silver" value="Silver"><label for="mat-silver">⚪ Silver</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="mat-bronze" value="Bronze"><label for="mat-bronze">🟤 Bronze</label></div>
+                </div>
+            </div>
+            <div class="filter-section">
+                <h3>Physical</h3>
                 <div class="filter-group">
-                    <label>Weight (grams)</label>
+                    <label>Weight (g)</label>
                     <div class="range-inputs">
-                        <input type="number" id="weightMin" placeholder="Min" step="0.1" min="0">
-                        <input type="number" id="weightMax" placeholder="Max" step="0.1" min="0">
+                        <input type="number" id="weightMin" placeholder="Min" step="0.1">
+                        <input type="number" id="weightMax" placeholder="Max" step="0.1">
                     </div>
                 </div>
                 <div class="filter-group">
                     <label>Diameter (mm)</label>
                     <div class="range-inputs">
-                        <input type="number" id="diameterMin" placeholder="Min" step="0.1" min="0">
-                        <input type="number" id="diameterMax" placeholder="Max" step="0.1" min="0">
+                        <input type="number" id="diameterMin" placeholder="Min" step="0.1">
+                        <input type="number" id="diameterMax" placeholder="Max" step="0.1">
                     </div>
                 </div>
             </div>
-            
             <div class="filter-section">
-                <h3>Material</h3>
-                <div class="checkbox-group">
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="mat-gold" value="Gold">
-                        <label for="mat-gold">Gold</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="mat-silver" value="Silver">
-                        <label for="mat-silver">Silver</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="mat-bronze" value="Bronze">
-                        <label for="mat-bronze">Bronze</label>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="filter-section">
-                <h3>Authority/Ruler</h3>
+                <h3>Rarity (Types)</h3>
                 <div class="filter-group">
-                    <select id="authorityFilter">
-                        <option value="">All Authorities</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div class="filter-section">
-                <h3>Rarity</h3>
-                <div class="filter-group">
-                    <label>Rarity Index</label>
                     <div class="range-inputs">
                         <input type="number" id="rarityMin" placeholder="Min" step="0.1" min="0" max="10">
                         <input type="number" id="rarityMax" placeholder="Max" step="0.1" min="0" max="10">
                     </div>
                 </div>
             </div>
-            
             <div class="filter-section">
-                <button class="btn secondary" onclick="clearFilters()" style="width: 100%;">Clear All Filters</button>
+                <h3>Authority</h3>
+                <div class="filter-group">
+                    <select id="authorityFilter"><option value="">All</option></select>
+                </div>
+            </div>
+            <div class="filter-section">
+                <h3>Condition (Finds)</h3>
+                <div class="filter-group">
+                    <select id="conditionFilter">
+                        <option value="">All grades</option>
+                        <option value="EF">EF (Extremely Fine)</option>
+                        <option value="VF">VF (Very Fine)</option>
+                        <option value="F">F (Fine)</option>
+                        <option value="G">G (Good)</option>
+                        <option value="AU">AU (About Uncirculated)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-section">
+                <button class="btn" onclick="clearFilters()" style="width:100%">Clear All Filters</button>
             </div>
         </div>
         
         <div class="content">
             <div class="toolbar">
                 <div class="search-box">
-                    <input type="text" id="quickSearch" placeholder="Quick search table...">
+                    <input type="text" id="quickSearch" placeholder="Quick search...">
                 </div>
-                <div class="view-controls">
-                    <button class="btn" onclick="toggleView('table')" id="tableBtn">Table View</button>
-                    <button class="btn secondary" onclick="toggleView('statistics')">Statistics</button>
+                <div style="display:flex;gap:0.4rem;">
                 </div>
             </div>
-            
-            <div class="stats-bar" id="statsBar">Loading database...</div>
-            
-            <div id="selectedItems" class="selected-items" style="display: none;">
-                <span id="selectedCount">0 items selected</span> - 
-                <button class="btn" onclick="clearSelection()">Clear Selection</button>
-                <button class="btn success" onclick="toggleView('comparison')">Compare Selected</button>
+            <div class="stats-bar" id="statsBar">Loading...</div>
+            <div id="selectedBar" class="selected-bar" style="display:none">
+                <span id="selectedCount">0 selected</span>
+                <button class="btn btn-sm" onclick="clearSelection()">Clear</button>
+                <button class="btn btn-sm primary" onclick="showComparison()">Compare Selected</button>
             </div>
             
-            <div id="tableView" class="table-container">
-                <div class="loading-overlay" id="loadingSpinner">
-                    <div class="spinner"></div>
-                    <div style="color: #6c757d;">Loading database...</div>
-                </div>
-                <table class="data-table" id="dataTable" style="display:none;">
-                    <thead>
-                        <tr>
-                            <th><input type="checkbox" id="selectAll"></th>
-                            <th class="sortable" data-field="id">ID</th>
-                            <th class="sortable" data-field="catalog_ref">Catalog</th>
-                            <th class="sortable" data-field="name">Name</th>
-                            <th class="sortable" data-field="authority">Authority</th>
-                            <th class="sortable" data-field="precise_dating.start_year">Date</th>
-                            <th class="sortable" data-field="material">Material</th>
-                            <th class="sortable" data-field="measurements.weight_g">Weight</th>
-                            <th class="sortable" data-field="measurements.diameter_mm">Diameter</th>
-                            <th class="sortable" data-field="rarity_index">Rarity</th>
-                            <th class="sortable" data-field="mint">Mint</th>
-                            <th class="sortable" data-field="economic_importance">Importance</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody"></tbody>
+            <!-- Types View -->
+            <div id="typesView" class="table-container">
+                <div class="loading-overlay" id="loadingSpinner"><div class="spinner"></div><div style="color:var(--text2)">Loading database...</div></div>
+                <table class="data-table" id="typesTable" style="display:none">
+                    <thead><tr>
+                        <th></th>
+                        <th class="sortable" data-field="id">ID</th>
+                        <th class="sortable" data-field="name">Name</th>
+                        <th class="sortable" data-field="ruler_authority">Authority</th>
+                        <th class="sortable" data-field="date_range.start_year">Date</th>
+                        <th class="sortable" data-field="material">Material</th>
+                        <th class="sortable" data-field="denomination">Denomination</th>
+                        <th class="sortable" data-field="mint">Mint</th>
+                        <th class="sortable" data-field="rarity_index">Rarity</th>
+                        <th>Finds</th>
+                    </tr></thead>
+                    <tbody id="typesBody"></tbody>
                 </table>
             </div>
             
-            <div id="comparisonView" class="comparison-view">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-                    <h3>Coin Comparison</h3>
-                    <button class="btn secondary" onclick="toggleView('table')">← Back to Table</button>
-                </div>
-                <div id="comparisonContent">
-                    <p class="no-data">Select coins from the table to compare</p>
-                </div>
+            <!-- Finds View -->
+            <div id="findsView" class="table-container" style="display:none">
+                <table class="data-table" id="findsTable">
+                    <thead><tr>
+                        <th><input type="checkbox" id="selectAllFinds"></th>
+                        <th></th>
+                        <th class="sortable" data-field="id" data-table="finds">ID</th>
+                        <th class="sortable" data-field="type_id" data-table="finds">Type</th>
+                        <th class="sortable" data-field="measurements.weight_g" data-table="finds">Weight</th>
+                        <th class="sortable" data-field="measurements.diameter_mm" data-table="finds">Diameter</th>
+                        <th class="sortable" data-field="die_axis" data-table="finds">Die Axis</th>
+                        <th class="sortable" data-field="condition.wear_grade" data-table="finds">Grade</th>
+                        <th class="sortable" data-field="find_location.site_name" data-table="finds">Site</th>
+                        <th class="sortable" data-field="find_location.country" data-table="finds">Country</th>
+                        <th class="sortable" data-field="excavation_date" data-table="finds">Excavation</th>
+                    </tr></thead>
+                    <tbody id="findsBody"></tbody>
+                </table>
             </div>
             
-            <div id="statisticsView" class="statistics-view">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-                    <h3>Database Statistics</h3>
-                    <button class="btn secondary" onclick="toggleView('table')">← Back to Table</button>
-                </div>
-                <div id="statisticsContent" class="stats-grid"></div>
-            </div>
+            <!-- Map View -->
+            <div id="mapView" class="map-container"><div id="map"></div></div>
+            
+            <!-- Comparison View -->
+            <div id="comparisonView" class="comparison-container"></div>
+            
+            <!-- Statistics View -->
+            <div id="statisticsView" class="statistics-container"></div>
         </div>
     </div>
     
-    <div id="coinModal" class="modal">
+    <div id="modal" class="modal">
         <div class="modal-content">
-            <span class="close">&times;</span>
-            <div id="coinDetails"></div>
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
         </div>
     </div>
 
-    <script>
-        let allCoins = [];
-        let filteredCoins = [];
-        let selectedCoins = [];
-        let currentSort = { field: null, direction: 'asc' };
-        let quickSearchTerm = '';
-        
-        // Utility: format year for BC/AD display
-        function formatYear(year) {
-            if (year < 0) return `${Math.abs(year)} BC`;
-            if (year > 0) return `${year} AD`;
-            return '0';
+<script>
+// ═══════════════════════════════════════════
+// DATA & STATE
+// ═══════════════════════════════════════════
+let coinTypes = [], finds = [], filteredTypes = [], filteredFinds = [];
+let selectedFinds = [];
+let currentTab = 'types';
+let typeSort = { field: null, dir: 'asc' };
+let findSort = { field: null, dir: 'asc' };
+let quickSearchTerm = '';
+let leafletMap = null, mapMarkers = [];
+
+// ═══════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════
+function formatYear(y) { return y < 0 ? `${Math.abs(y)} BC` : y > 0 ? `${y} AD` : '0'; }
+function formatDateRange(dr) {
+    if (!dr) return 'Unknown';
+    const s = dr.start_year, e = dr.end_year;
+    return (e && e !== s) ? `${formatYear(s)} – ${formatYear(e)}` : formatYear(s);
+}
+function getNestedValue(obj, path) { return path.split('.').reduce((o, k) => (o && o[k] !== undefined) ? o[k] : null, obj); }
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+function getTypeById(id) { return coinTypes.find(t => t.id === id); }
+function getFindsForType(typeId) { return finds.filter(f => f.type_id === typeId); }
+function materialClass(m) { return m ? `material-${m.toLowerCase()}` : ''; }
+function imgTag(url, cls, alt) {
+    if (!url) return `<div class="${cls || 'coin-thumb'}-placeholder">🪙</div>`;
+    return `<img class="${cls || 'coin-thumb'}" src="${url}" alt="${alt || 'coin'}" onerror="this.outerHTML='<div class=\\'${cls || 'coin-thumb'}-placeholder\\'>🪙</div>'">`;
+}
+function imgTagLarge(url) {
+    if (!url) return `<div class="coin-image-placeholder">No image available</div>`;
+    return `<img class="coin-image-large" src="${url}" alt="coin" onerror="this.outerHTML='<div class=\\'coin-image-placeholder\\'>Image failed to load</div>'">`;
+}
+function stdDev(arr) {
+    if (arr.length < 2) return 0;
+    const m = arr.reduce((a,b)=>a+b,0)/arr.length;
+    return Math.sqrt(arr.reduce((s,v)=>s+(v-m)**2,0)/(arr.length-1));
+}
+
+// ═══════════════════════════════════════════
+// SIDEBAR & MOBILE
+// ═══════════════════════════════════════════
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════
+// DATA LOADING
+// ═══════════════════════════════════════════
+async function loadData() {
+    try {
+        const [typesRes, findsRes] = await Promise.all([fetch('coin_types.json'), fetch('finds.json')]);
+        const typesData = await typesRes.json();
+        const findsData = await findsRes.json();
+        coinTypes = typesData.coin_types;
+        finds = findsData.finds;
+        filteredTypes = [...coinTypes];
+        filteredFinds = [...finds];
+        populateFilters();
+        document.getElementById('loadingSpinner').style.display = 'none';
+        document.getElementById('typesTable').style.display = '';
+        renderCurrentView();
+        updateStatsBar();
+    } catch(e) {
+        console.error('Load failed:', e);
+        document.getElementById('loadingSpinner').innerHTML = '<div style="color:var(--danger)">Failed to load database</div>';
+    }
+}
+
+function populateFilters() {
+    const auths = [...new Set(coinTypes.map(t => t.ruler_authority))].sort();
+    const sel = document.getElementById('authorityFilter');
+    auths.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); });
+}
+
+// ═══════════════════════════════════════════
+// FILTERING
+// ═══════════════════════════════════════════
+function applyFilters() {
+    const q = document.getElementById('generalSearch').value.toLowerCase();
+    const yearMin = document.getElementById('yearMin').value;
+    const yearMax = document.getElementById('yearMax').value;
+    const weightMin = document.getElementById('weightMin').value;
+    const weightMax = document.getElementById('weightMax').value;
+    const diameterMin = document.getElementById('diameterMin').value;
+    const diameterMax = document.getElementById('diameterMax').value;
+    const authority = document.getElementById('authorityFilter').value;
+    const rarityMin = document.getElementById('rarityMin').value;
+    const rarityMax = document.getElementById('rarityMax').value;
+    const condition = document.getElementById('conditionFilter').value;
+    const materials = [...document.querySelectorAll('[id^="mat-"]:checked')].map(c => c.value);
+    
+    // Filter types
+    filteredTypes = coinTypes.filter(t => {
+        if (q) {
+            const s = [t.id, t.name, t.ruler_authority, t.material, t.mint, t.denomination,
+                t.obverse?.description, t.obverse?.legend, t.reverse?.description, t.reverse?.legend,
+                t.historical_significance].filter(Boolean).join(' ').toLowerCase();
+            if (!s.includes(q)) return false;
         }
-        
-        function formatDateRange(coin) {
-            const s = coin.precise_dating.start_year;
-            const e = coin.precise_dating.end_year;
-            if (e && e !== s) return `${formatYear(s)} – ${formatYear(e)}`;
-            return formatYear(s);
+        if (yearMin && t.date_range.start_year < +yearMin) return false;
+        if (yearMax && (t.date_range.end_year || t.date_range.start_year) > +yearMax) return false;
+        if (authority && t.ruler_authority !== authority) return false;
+        if (materials.length && !materials.includes(t.material)) return false;
+        if (rarityMin && t.rarity_index < +rarityMin) return false;
+        if (rarityMax && t.rarity_index > +rarityMax) return false;
+        if (weightMin) { const r = t.typical_weight_range; if (r.max_g < +weightMin) return false; }
+        if (weightMax) { const r = t.typical_weight_range; if (r.min_g > +weightMax) return false; }
+        if (diameterMin) { const r = t.typical_diameter_range; if (r.max_mm < +diameterMin) return false; }
+        if (diameterMax) { const r = t.typical_diameter_range; if (r.min_mm > +diameterMax) return false; }
+        return true;
+    });
+    
+    // Filter finds
+    const typeIds = new Set(filteredTypes.map(t => t.id));
+    filteredFinds = finds.filter(f => {
+        const type = getTypeById(f.type_id);
+        if (!type) return false;
+        if (q) {
+            const s = [f.id, f.type_id, type.name, type.ruler_authority, type.material,
+                f.find_location?.site_name, f.find_location?.country, f.archaeological_context,
+                f.current_location, f.notes].filter(Boolean).join(' ').toLowerCase();
+            if (!s.includes(q)) return false;
         }
-        
-        // Utility: get nested field value
-        function getNestedValue(obj, path) {
-            return path.split('.').reduce((o, k) => (o && o[k] !== undefined) ? o[k] : null, obj);
-        }
-        
-        // Debounce utility
-        function debounce(fn, ms) {
-            let timer;
-            return function(...args) {
-                clearTimeout(timer);
-                timer = setTimeout(() => fn.apply(this, args), ms);
-            };
-        }
-        
-        // Mobile sidebar toggle
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('open');
-            document.getElementById('sidebarOverlay').classList.toggle('open');
-        }
-        
-        // Load coin data
-        async function loadCoins() {
-            try {
-                const response = await fetch('coins_academic.json');
-                const data = await response.json();
-                allCoins = data.coins;
-                filteredCoins = [...allCoins];
-                populateFilters();
-                updateStatsBar();
-                document.getElementById('loadingSpinner').style.display = 'none';
-                document.getElementById('dataTable').style.display = '';
-                renderTable();
-            } catch (error) {
-                console.error('Failed to load coins:', error);
-                document.getElementById('loadingSpinner').innerHTML = 
-                    '<div style="color:#dc3545;">Failed to load database. Check server connection.</div>';
-            }
-        }
-        
-        function populateFilters() {
-            const authorities = [...new Set(allCoins.map(c => c.authority))].sort();
-            const sel = document.getElementById('authorityFilter');
-            authorities.forEach(auth => {
-                const o = document.createElement('option');
-                o.value = auth;
-                o.textContent = auth;
-                sel.appendChild(o);
-            });
-        }
-        
-        function updateStatsBar() {
-            const total = allCoins.length;
-            const showing = getDisplayCoins().length;
-            const selected = selectedCoins.length;
-            
-            const coins = getDisplayCoins();
-            let dateStr = '';
-            if (coins.length > 0) {
-                const min = Math.min(...coins.map(c => c.precise_dating.start_year));
-                const max = Math.max(...coins.map(c => c.precise_dating.end_year || c.precise_dating.start_year));
-                dateStr = `${formatYear(min)} to ${formatYear(max)}`;
-            }
-            
-            document.getElementById('statsBar').textContent = 
-                `Showing ${showing} of ${total} records | Selected: ${selected} | Date range: ${dateStr}`;
-        }
-        
-        // Get coins to display (filtered + quick search)
-        function getDisplayCoins() {
-            if (!quickSearchTerm) return filteredCoins;
-            const q = quickSearchTerm.toLowerCase();
-            return filteredCoins.filter(c => 
-                c.id.toLowerCase().includes(q) ||
-                c.name.toLowerCase().includes(q) ||
-                c.authority.toLowerCase().includes(q) ||
-                c.material.toLowerCase().includes(q) ||
-                c.mint.toLowerCase().includes(q) ||
-                (c.catalog_ref && c.catalog_ref.toLowerCase().includes(q)) ||
-                (c.denomination && c.denomination.toLowerCase().includes(q))
-            );
-        }
-        
-        // Sorting
-        function sortCoins(field) {
-            // Toggle direction
-            if (currentSort.field === field) {
-                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
-            } else {
-                currentSort.field = field;
-                currentSort.direction = 'asc';
-            }
-            
-            // Update header classes
-            document.querySelectorAll('.data-table th.sortable').forEach(th => {
-                th.classList.remove('sort-asc', 'sort-desc');
-                if (th.dataset.field === field) {
-                    th.classList.add(currentSort.direction === 'asc' ? 'sort-asc' : 'sort-desc');
-                }
-            });
-            
-            filteredCoins.sort((a, b) => {
-                let va = getNestedValue(a, field);
-                let vb = getNestedValue(b, field);
-                if (va == null) va = '';
-                if (vb == null) vb = '';
-                
-                let cmp;
-                if (typeof va === 'number' && typeof vb === 'number') {
-                    cmp = va - vb;
-                } else {
-                    cmp = String(va).localeCompare(String(vb), undefined, {numeric: true});
-                }
-                return currentSort.direction === 'asc' ? cmp : -cmp;
-            });
-            
-            renderTable();
-        }
-        
-        function renderTable() {
-            const tbody = document.getElementById('tableBody');
-            const coins = getDisplayCoins();
-            
-            if (coins.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="12" class="no-data">No records match current filters</td></tr>';
-                updateStatsBar();
-                return;
-            }
-            
-            tbody.innerHTML = coins.map(coin => {
-                const isSelected = selectedCoins.includes(coin.id);
-                return `
-                    <tr class="${isSelected ? 'selected' : ''}">
-                        <td><input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelection('${coin.id}')"></td>
-                        <td><span class="coin-id" onclick="showCoinDetail('${coin.id}')">${coin.id}</span></td>
-                        <td>${coin.catalog_ref}</td>
-                        <td>${coin.name}</td>
-                        <td>${coin.authority}</td>
-                        <td>${formatDateRange(coin)}</td>
-                        <td><span class="material-${coin.material.toLowerCase()}">${coin.material}</span></td>
-                        <td>${coin.measurements.weight_g}g</td>
-                        <td>${coin.measurements.diameter_mm}mm</td>
-                        <td><span class="badge ${coin.rarity_index > 7 ? 'high' : coin.rarity_index > 5 ? 'medium' : 'low'}">${coin.rarity_index}</span></td>
-                        <td>${coin.mint}</td>
-                        <td>${coin.economic_importance}</td>
-                    </tr>
-                `;
-            }).join('');
-            updateStatsBar();
-        }
-        
-        // Optimized search — search specific fields instead of JSON.stringify
-        function applyFilters() {
-            const generalSearch = document.getElementById('generalSearch').value.toLowerCase();
-            const yearMin = document.getElementById('yearMin').value;
-            const yearMax = document.getElementById('yearMax').value;
-            const weightMin = document.getElementById('weightMin').value;
-            const weightMax = document.getElementById('weightMax').value;
-            const diameterMin = document.getElementById('diameterMin').value;
-            const diameterMax = document.getElementById('diameterMax').value;
-            const authority = document.getElementById('authorityFilter').value;
-            const rarityMin = document.getElementById('rarityMin').value;
-            const rarityMax = document.getElementById('rarityMax').value;
-            const materials = Array.from(document.querySelectorAll('[id^="mat-"]:checked')).map(cb => cb.value);
-            
-            filteredCoins = allCoins.filter(coin => {
-                // Optimized general search: search specific fields
-                if (generalSearch) {
-                    const searchable = [
-                        coin.id, coin.name, coin.authority, coin.material, coin.mint,
-                        coin.catalog_ref, coin.denomination, coin.economic_importance,
-                        coin.obverse?.description, coin.obverse?.legend,
-                        coin.reverse?.description, coin.reverse?.legend,
-                        coin.find_context?.site, coin.archaeological_significance,
-                        coin.notes
-                    ].filter(Boolean).join(' ').toLowerCase();
-                    if (!searchable.includes(generalSearch)) return false;
-                }
-                
-                if (yearMin && coin.precise_dating.start_year < parseInt(yearMin)) return false;
-                if (yearMax && (coin.precise_dating.end_year || coin.precise_dating.start_year) > parseInt(yearMax)) return false;
-                if (weightMin && coin.measurements.weight_g < parseFloat(weightMin)) return false;
-                if (weightMax && coin.measurements.weight_g > parseFloat(weightMax)) return false;
-                if (diameterMin && coin.measurements.diameter_mm < parseFloat(diameterMin)) return false;
-                if (diameterMax && coin.measurements.diameter_mm > parseFloat(diameterMax)) return false;
-                if (authority && coin.authority !== authority) return false;
-                if (materials.length > 0 && !materials.includes(coin.material)) return false;
-                if (rarityMin && coin.rarity_index < parseFloat(rarityMin)) return false;
-                if (rarityMax && coin.rarity_index > parseFloat(rarityMax)) return false;
-                
-                return true;
-            });
-            
-            // Re-apply sort if active
-            if (currentSort.field) {
-                const dir = currentSort.direction;
-                const field = currentSort.field;
-                filteredCoins.sort((a, b) => {
-                    let va = getNestedValue(a, field);
-                    let vb = getNestedValue(b, field);
-                    if (va == null) va = '';
-                    if (vb == null) vb = '';
-                    let cmp = typeof va === 'number' && typeof vb === 'number' 
-                        ? va - vb 
-                        : String(va).localeCompare(String(vb), undefined, {numeric: true});
-                    return dir === 'asc' ? cmp : -cmp;
-                });
-            }
-            
-            renderTable();
-        }
-        
-        function toggleSelection(coinId) {
-            if (selectedCoins.includes(coinId)) {
-                selectedCoins = selectedCoins.filter(id => id !== coinId);
-            } else {
-                selectedCoins.push(coinId);
-            }
-            updateSelectionUI();
-            renderTable();
-        }
-        
-        function updateSelectionUI() {
-            const selectedDiv = document.getElementById('selectedItems');
-            const compareBtn = document.getElementById('compareBtn');
-            const count = selectedCoins.length;
-            
-            if (count > 0) {
-                selectedDiv.style.display = 'block';
-                document.getElementById('selectedCount').textContent = `${count} items selected`;
-                compareBtn.disabled = count < 2;
-            } else {
-                selectedDiv.style.display = 'none';
-                compareBtn.disabled = true;
-            }
-            updateStatsBar();
-        }
-        
-        function clearSelection() {
-            selectedCoins = [];
-            updateSelectionUI();
-            renderTable();
-        }
-        
-        // Show coin detail modal — handle missing images gracefully
-        function showCoinDetail(coinId) {
-            const coin = allCoins.find(c => c.id === coinId);
-            if (!coin) return;
-            
-            const modal = document.getElementById('coinModal');
-            const details = document.getElementById('coinDetails');
-            
-            details.innerHTML = `
-                <h2>${coin.name} — ${coin.authority}</h2>
-                <div class="coin-detail-grid">
-                    <div class="detail-section">
-                        <h4>Basic Information</h4>
-                        <table class="detail-table">
-                            <tr><td>ID:</td><td>${coin.id}</td></tr>
-                            <tr><td>Catalog Reference:</td><td>${coin.catalog_ref}</td></tr>
-                            <tr><td>Denomination:</td><td>${coin.denomination}</td></tr>
-                            <tr><td>Authority:</td><td>${coin.authority}</td></tr>
-                            <tr><td>Date:</td><td>${formatDateRange(coin)}</td></tr>
-                            <tr><td>Mint:</td><td>${coin.mint}</td></tr>
-                        </table>
-                    </div>
-                    
-                    <div class="detail-section">
-                        <h4>Physical Properties</h4>
-                        <table class="detail-table">
-                            <tr><td>Material:</td><td>${coin.material} (${(coin.fineness * 100).toFixed(0)}% pure)</td></tr>
-                            <tr><td>Weight:</td><td>${coin.measurements.weight_g}g</td></tr>
-                            <tr><td>Diameter:</td><td>${coin.measurements.diameter_mm}mm</td></tr>
-                            <tr><td>Thickness:</td><td>${coin.measurements.thickness_mm}mm</td></tr>
-                            <tr><td>Die Axis:</td><td>${coin.measurements.die_axis}°</td></tr>
-                            <tr><td>Condition:</td><td>${coin.condition.wear_grade}</td></tr>
-                        </table>
-                    </div>
-                    
-                    <div class="detail-section">
-                        <h4>Iconography</h4>
-                        <table class="detail-table">
-                            <tr><td>Obverse:</td><td>${coin.obverse.description}</td></tr>
-                            <tr><td>Obverse Legend:</td><td>${coin.obverse.legend || 'None'}</td></tr>
-                            <tr><td>Reverse:</td><td>${coin.reverse.description}</td></tr>
-                            <tr><td>Reverse Legend:</td><td>${coin.reverse.legend || 'None'}</td></tr>
-                        </table>
-                    </div>
-                    
-                    <div class="detail-section">
-                        <h4>Archaeological Context</h4>
-                        <table class="detail-table">
-                            <tr><td>Site:</td><td>${coin.find_context.site}</td></tr>
-                            <tr><td>Context:</td><td>${coin.find_context.context_type}</td></tr>
-                            <tr><td>Stratigraphy:</td><td>${coin.find_context.stratigraphy}</td></tr>
-                            <tr><td>Excavation Year:</td><td>${coin.find_context.excavation_year}</td></tr>
-                            <tr><td>Significance:</td><td>${coin.archaeological_significance}</td></tr>
-                        </table>
-                    </div>
-                </div>
-                
-                <div class="detail-section" style="margin-top: 2rem;">
-                    <h4>Academic References</h4>
-                    <p>${coin.references.join('; ')}</p>
-                    ${coin.notes ? `<p><strong>Notes:</strong> ${coin.notes}</p>` : ''}
-                </div>
-            `;
-            
-            modal.style.display = 'block';
-        }
-        
-        // Toggle views
-        function toggleView(view) {
-            const tableView = document.getElementById('tableView');
-            const comparisonView = document.getElementById('comparisonView');
-            const statisticsView = document.getElementById('statisticsView');
-            
-            tableView.style.display = 'none';
-            comparisonView.style.display = 'none';
-            statisticsView.style.display = 'none';
-            
-            if (view === 'comparison' && selectedCoins.length >= 2) {
-                comparisonView.style.display = 'block';
-                renderComparison();
-            } else if (view === 'statistics') {
-                statisticsView.style.display = 'flex';
-                renderStatistics();
-            } else {
-                tableView.style.display = 'block';
-            }
-        }
-        
-        // Statistics view
-        function renderStatistics() {
-            const coins = filteredCoins;
-            const content = document.getElementById('statisticsContent');
-            
-            if (coins.length === 0) {
-                content.innerHTML = '<p class="no-data">No data to show statistics for</p>';
-                return;
-            }
-            
-            // Material counts
-            const materialCounts = {};
-            coins.forEach(c => { materialCounts[c.material] = (materialCounts[c.material] || 0) + 1; });
-            const maxMat = Math.max(...Object.values(materialCounts));
-            
-            // Rarity distribution
-            const rarityBuckets = {'1-3 (Common)': 0, '4-6 (Uncommon)': 0, '7-8 (Rare)': 0, '9-10 (Very Rare)': 0};
-            coins.forEach(c => {
-                const r = c.rarity_index;
-                if (r <= 3) rarityBuckets['1-3 (Common)']++;
-                else if (r <= 6) rarityBuckets['4-6 (Uncommon)']++;
-                else if (r <= 8) rarityBuckets['7-8 (Rare)']++;
-                else rarityBuckets['9-10 (Very Rare)']++;
-            });
-            const maxRar = Math.max(...Object.values(rarityBuckets));
-            
-            // Importance distribution
-            const impCounts = {};
-            coins.forEach(c => { impCounts[c.economic_importance] = (impCounts[c.economic_importance] || 0) + 1; });
-            
-            // Weight/diameter stats
-            const weights = coins.map(c => c.measurements.weight_g);
-            const diameters = coins.map(c => c.measurements.diameter_mm);
-            const avg = arr => (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2);
-            const min = arr => Math.min(...arr);
-            const max2 = arr => Math.max(...arr);
-            
-            // Date distribution by century
-            const centuries = {};
-            coins.forEach(c => {
-                const y = c.precise_dating.start_year;
-                const cent = y < 0 ? `${Math.ceil(Math.abs(y) / 100)} BC` : `${Math.ceil(y / 100)} AD`;
-                centuries[cent] = (centuries[cent] || 0) + 1;
-            });
-            const maxCent = Math.max(...Object.values(centuries));
-            
-            // Authority counts
-            const authCounts = {};
-            coins.forEach(c => { authCounts[c.authority] = (authCounts[c.authority] || 0) + 1; });
-            
-            content.innerHTML = `
-                <div class="stat-card">
-                    <h4>Overview (${coins.length} coins)</h4>
-                    <div class="stat-row"><span class="label">Total Records</span><span class="value">${coins.length}</span></div>
-                    <div class="stat-row"><span class="label">Date Range</span><span class="value">${formatYear(min(coins.map(c => c.precise_dating.start_year)))} – ${formatYear(max2(coins.map(c => c.precise_dating.end_year || c.precise_dating.start_year)))}</span></div>
-                    <div class="stat-row"><span class="label">Avg Weight</span><span class="value">${avg(weights)}g</span></div>
-                    <div class="stat-row"><span class="label">Weight Range</span><span class="value">${min(weights)}g – ${max2(weights)}g</span></div>
-                    <div class="stat-row"><span class="label">Avg Diameter</span><span class="value">${avg(diameters)}mm</span></div>
-                    <div class="stat-row"><span class="label">Diameter Range</span><span class="value">${min(diameters)}mm – ${max2(diameters)}mm</span></div>
-                    <div class="stat-row"><span class="label">Avg Rarity</span><span class="value">${avg(coins.map(c => c.rarity_index))}</span></div>
-                </div>
-                
-                <div class="stat-card">
-                    <h4>By Material</h4>
-                    ${Object.entries(materialCounts).sort((a,b) => b[1]-a[1]).map(([mat, count]) => `
-                        <div class="stat-bar">
-                            <span class="stat-bar-label">${mat}</span>
-                            <div class="stat-bar-fill" style="width: ${count/maxMat*150}px; background: ${mat==='Gold'?'#f39c12':mat==='Silver'?'#95a5a6':'#8b4513'};"></div>
-                            <span class="stat-bar-value">${count}</span>
-                        </div>
-                    `).join('')}
-                </div>
-                
-                <div class="stat-card">
-                    <h4>Rarity Distribution</h4>
-                    ${Object.entries(rarityBuckets).map(([label, count]) => `
-                        <div class="stat-bar">
-                            <span class="stat-bar-label">${label}</span>
-                            <div class="stat-bar-fill" style="width: ${count/maxRar*150}px;"></div>
-                            <span class="stat-bar-value">${count}</span>
-                        </div>
-                    `).join('')}
-                </div>
-                
-                <div class="stat-card">
-                    <h4>By Century</h4>
-                    ${Object.entries(centuries).sort((a,b) => {
-                        const parseC = s => { const n = parseInt(s); return s.includes('BC') ? -n : n; };
-                        return parseC(a[0]) - parseC(b[0]);
-                    }).map(([label, count]) => `
-                        <div class="stat-bar">
-                            <span class="stat-bar-label">${label}</span>
-                            <div class="stat-bar-fill" style="width: ${count/maxCent*150}px;"></div>
-                            <span class="stat-bar-value">${count}</span>
-                        </div>
-                    `).join('')}
-                </div>
-                
-                <div class="stat-card">
-                    <h4>By Authority</h4>
-                    ${Object.entries(authCounts).sort((a,b) => b[1]-a[1]).map(([auth, count]) => `
-                        <div class="stat-row"><span class="label">${auth}</span><span class="value">${count}</span></div>
-                    `).join('')}
-                </div>
-                
-                <div class="stat-card">
-                    <h4>Economic Importance</h4>
-                    ${Object.entries(impCounts).sort((a,b) => b[1]-a[1]).map(([imp, count]) => `
-                        <div class="stat-row"><span class="label">${imp}</span><span class="value">${count}</span></div>
-                    `).join('')}
-                </div>
-            `;
-        }
-        
-        function renderComparison() {
-            const selectedCoinData = allCoins.filter(c => selectedCoins.includes(c.id));
-            const content = document.getElementById('comparisonContent');
-            
-            if (selectedCoinData.length < 2) {
-                content.innerHTML = '<p class="no-data">Select at least 2 coins to compare</p>';
-                return;
-            }
-            
-            const fields = [
-                {key: 'id', label: 'ID'},
-                {key: 'name', label: 'Name'},
-                {key: 'authority', label: 'Authority'},
-                {key: '_date', label: 'Date'},
-                {key: 'material', label: 'Material'},
-                {key: 'mint', label: 'Mint'},
-                {key: 'measurements.weight_g', label: 'Weight (g)'},
-                {key: 'measurements.diameter_mm', label: 'Diameter (mm)'},
-                {key: 'measurements.thickness_mm', label: 'Thickness (mm)'},
-                {key: 'rarity_index', label: 'Rarity'},
-                {key: 'economic_importance', label: 'Importance'},
-                {key: 'condition.wear_grade', label: 'Condition'}
-            ];
-            
-            let table = '<table class="comparison-table"><tr><th>Property</th>';
-            selectedCoinData.forEach(coin => { table += `<th>${coin.id}</th>`; });
-            table += '</tr>';
-            
-            fields.forEach(f => {
-                table += `<tr><td><strong>${f.label}</strong></td>`;
-                selectedCoinData.forEach(coin => {
-                    let value;
-                    if (f.key === '_date') {
-                        value = formatDateRange(coin);
-                    } else {
-                        value = getNestedValue(coin, f.key);
-                    }
-                    table += `<td>${value != null ? value : 'N/A'}</td>`;
-                });
-                table += '</tr>';
-            });
-            
-            table += '</table>';
-            content.innerHTML = table;
-        }
-        
-        // Export
-        function exportData(format) {
-            const data = selectedCoins.length > 0 
-                ? allCoins.filter(c => selectedCoins.includes(c.id)) 
-                : filteredCoins;
-            if (format === 'csv') exportCSV(data);
-            else exportJSON(data);
-        }
-        
-        function exportCSV(data) {
-            const headers = ['ID','Name','Authority','Start_Year','End_Year','Material','Weight_g','Diameter_mm','Thickness_mm','Mint','Rarity_Index','Economic_Importance','Site','Context_Type'];
-            let csv = headers.join(',') + '\n';
-            data.forEach(coin => {
-                csv += [
-                    coin.id, `"${coin.name}"`, `"${coin.authority}"`,
-                    coin.precise_dating.start_year, coin.precise_dating.end_year || coin.precise_dating.start_year,
-                    coin.material, coin.measurements.weight_g, coin.measurements.diameter_mm,
-                    coin.measurements.thickness_mm, `"${coin.mint}"`, coin.rarity_index,
-                    coin.economic_importance, `"${coin.find_context.site}"`, `"${coin.find_context.context_type}"`
-                ].join(',') + '\n';
-            });
-            downloadFile(csv, 'coinsoft_export.csv', 'text/csv');
-        }
-        
-        function exportJSON(data) {
-            downloadFile(JSON.stringify(data, null, 2), 'coinsoft_export.json', 'application/json');
-        }
-        
-        function downloadFile(content, filename, contentType) {
-            const blob = new Blob([content], { type: contentType });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = filename;
-            link.click();
-            URL.revokeObjectURL(url);
-        }
-        
-        function clearFilters() {
-            ['generalSearch','yearMin','yearMax','weightMin','weightMax','diameterMin','diameterMax','rarityMin','rarityMax'].forEach(id => document.getElementById(id).value = '');
-            document.getElementById('authorityFilter').value = '';
-            document.getElementById('quickSearch').value = '';
-            quickSearchTerm = '';
-            document.querySelectorAll('[id^="mat-"]').forEach(cb => cb.checked = false);
-            applyFilters();
-        }
-        
-        // Debounced filter handler
-        const debouncedApplyFilters = debounce(applyFilters, 250);
-        const debouncedQuickSearch = debounce(() => {
-            quickSearchTerm = document.getElementById('quickSearch').value.toLowerCase();
-            renderTable();
-        }, 200);
-        
-        // Event listeners
-        document.addEventListener('DOMContentLoaded', () => {
-            loadCoins();
-            
-            // Debounced filter inputs
-            ['generalSearch','yearMin','yearMax','weightMin','weightMax','diameterMin','diameterMax','rarityMin','rarityMax'].forEach(id => {
-                document.getElementById(id).addEventListener('input', debouncedApplyFilters);
-            });
-            document.getElementById('authorityFilter').addEventListener('change', applyFilters);
-            document.querySelectorAll('[id^="mat-"]').forEach(cb => cb.addEventListener('change', applyFilters));
-            
-            // Quick search
-            document.getElementById('quickSearch').addEventListener('input', debouncedQuickSearch);
-            
-            // Column sorting
-            document.querySelectorAll('.data-table th.sortable').forEach(th => {
-                th.addEventListener('click', () => sortCoins(th.dataset.field));
-            });
-            
-            // Modal close
-            document.querySelector('.close').addEventListener('click', () => {
-                document.getElementById('coinModal').style.display = 'none';
-            });
-            window.addEventListener('click', e => {
-                if (e.target === document.getElementById('coinModal'))
-                    document.getElementById('coinModal').style.display = 'none';
-            });
-            
-            // Escape key closes modal
-            document.addEventListener('keydown', e => {
-                if (e.key === 'Escape')
-                    document.getElementById('coinModal').style.display = 'none';
-            });
-            
-            // Select all
-            document.getElementById('selectAll').addEventListener('change', e => {
-                const displayCoins = getDisplayCoins();
-                if (e.target.checked) {
-                    selectedCoins = [...new Set([...selectedCoins, ...displayCoins.map(c => c.id)])];
-                } else {
-                    const displayIds = new Set(displayCoins.map(c => c.id));
-                    selectedCoins = selectedCoins.filter(id => !displayIds.has(id));
-                }
-                updateSelectionUI();
-                renderTable();
-            });
+        if (yearMin && type.date_range.start_year < +yearMin) return false;
+        if (yearMax && (type.date_range.end_year || type.date_range.start_year) > +yearMax) return false;
+        if (authority && type.ruler_authority !== authority) return false;
+        if (materials.length && !materials.includes(type.material)) return false;
+        if (weightMin && f.measurements.weight_g < +weightMin) return false;
+        if (weightMax && f.measurements.weight_g > +weightMax) return false;
+        if (diameterMin && f.measurements.diameter_mm < +diameterMin) return false;
+        if (diameterMax && f.measurements.diameter_mm > +diameterMax) return false;
+        if (condition && f.condition.wear_grade !== condition) return false;
+        return true;
+    });
+    
+    reapplySort();
+    renderCurrentView();
+    updateStatsBar();
+}
+
+function reapplySort() {
+    const doSort = (arr, sort) => {
+        if (!sort.field) return;
+        arr.sort((a, b) => {
+            let va = getNestedValue(a, sort.field), vb = getNestedValue(b, sort.field);
+            if (va == null) va = ''; if (vb == null) vb = '';
+            let c = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb), undefined, {numeric: true});
+            return sort.dir === 'asc' ? c : -c;
         });
-    </script>
+    };
+    doSort(filteredTypes, typeSort);
+    doSort(filteredFinds, findSort);
+}
+
+function clearFilters() {
+    ['generalSearch','yearMin','yearMax','weightMin','weightMax','diameterMin','diameterMax','rarityMin','rarityMax'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('authorityFilter').value = '';
+    document.getElementById('conditionFilter').value = '';
+    document.getElementById('quickSearch').value = '';
+    quickSearchTerm = '';
+    document.querySelectorAll('[id^="mat-"]').forEach(cb => cb.checked = false);
+    applyFilters();
+}
+
+// ═══════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════
+function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.getElementById('typesView').style.display = tab === 'types' ? '' : 'none';
+    document.getElementById('findsView').style.display = tab === 'finds' ? '' : 'none';
+    document.getElementById('mapView').style.display = tab === 'map' ? '' : 'none';
+    document.getElementById('statisticsView').style.display = tab === 'statistics' ? '' : 'none';
+    document.getElementById('comparisonView').style.display = 'none';
+    renderCurrentView();
+}
+
+function renderCurrentView() {
+    if (currentTab === 'types') renderTypes();
+    else if (currentTab === 'finds') renderFinds();
+    else if (currentTab === 'map') renderMap();
+    else if (currentTab === 'statistics') renderStatistics();
+}
+
+// ═══════════════════════════════════════════
+// QUICK SEARCH
+// ═══════════════════════════════════════════
+function getDisplayTypes() {
+    if (!quickSearchTerm) return filteredTypes;
+    return filteredTypes.filter(t => [t.id, t.name, t.ruler_authority, t.material, t.mint, t.denomination].join(' ').toLowerCase().includes(quickSearchTerm));
+}
+function getDisplayFinds() {
+    if (!quickSearchTerm) return filteredFinds;
+    return filteredFinds.filter(f => {
+        const type = getTypeById(f.type_id);
+        return [f.id, f.type_id, type?.name, type?.ruler_authority, f.find_location?.site_name, f.find_location?.country, f.condition?.wear_grade].filter(Boolean).join(' ').toLowerCase().includes(quickSearchTerm);
+    });
+}
+
+// ═══════════════════════════════════════════
+// STATS BAR
+// ═══════════════════════════════════════════
+function updateStatsBar() {
+    const dt = getDisplayTypes(), df = getDisplayFinds();
+    document.getElementById('statsBar').textContent =
+        `${dt.length} types · ${df.length} finds · ${selectedFinds.length} selected`;
+}
+
+// ═══════════════════════════════════════════
+// RENDER TYPES TABLE
+// ═══════════════════════════════════════════
+function renderTypes() {
+    const types = getDisplayTypes();
+    const tbody = document.getElementById('typesBody');
+    if (!types.length) { tbody.innerHTML = '<tr><td colspan="10" class="no-data">No types match filters</td></tr>'; return; }
+    tbody.innerHTML = types.map(t => {
+        const fc = getFindsForType(t.id).length;
+        return `<tr>
+            <td>${imgTag(t.image, 'coin-thumb', t.name)}</td>
+            <td><span class="coin-id" onclick="showTypeDetail('${t.id}')">${t.id}</span></td>
+            <td><span class="coin-id" onclick="showTypeDetail('${t.id}')" style="color:var(--text);font-family:inherit">${t.name}</span></td>
+            <td>${t.ruler_authority}</td>
+            <td>${formatDateRange(t.date_range)}</td>
+            <td><span class="${materialClass(t.material)}">${t.material}</span></td>
+            <td>${t.denomination}</td>
+            <td>${t.mint}</td>
+            <td><span class="badge ${t.rarity_index > 7 ? 'high' : t.rarity_index > 5 ? 'medium' : 'low'}">${t.rarity_index}</span></td>
+            <td>${fc}</td>
+        </tr>`;
+    }).join('');
+}
+
+// ═══════════════════════════════════════════
+// RENDER FINDS TABLE
+// ═══════════════════════════════════════════
+function renderFinds() {
+    const fds = getDisplayFinds();
+    const tbody = document.getElementById('findsBody');
+    if (!fds.length) { tbody.innerHTML = '<tr><td colspan="11" class="no-data">No finds match filters</td></tr>'; return; }
+    tbody.innerHTML = fds.map(f => {
+        const type = getTypeById(f.type_id);
+        const sel = selectedFinds.includes(f.id);
+        return `<tr class="${sel ? 'selected' : ''}">
+            <td><input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleFindSelection('${f.id}')"></td>
+            <td>${imgTag(f.image, 'coin-thumb', f.id)}</td>
+            <td><span class="coin-id" onclick="showFindDetail('${f.id}')">${f.id}</span></td>
+            <td><span class="type-link" onclick="showTypeDetail('${f.type_id}')">${type ? type.name : f.type_id}</span></td>
+            <td>${f.measurements.weight_g}g</td>
+            <td>${f.measurements.diameter_mm}mm</td>
+            <td>${f.die_axis}°</td>
+            <td><span class="badge grade">${f.condition.wear_grade}</span></td>
+            <td>${f.find_location.site_name}</td>
+            <td>${f.find_location.country}</td>
+            <td>${f.excavation_date}</td>
+        </tr>`;
+    }).join('');
+    updateStatsBar();
+}
+
+// ═══════════════════════════════════════════
+// SELECTION
+// ═══════════════════════════════════════════
+function toggleFindSelection(id) {
+    if (selectedFinds.includes(id)) selectedFinds = selectedFinds.filter(x => x !== id);
+    else selectedFinds.push(id);
+    updateSelectionUI();
+    if (currentTab === 'finds') renderFinds();
+}
+function updateSelectionUI() {
+    const bar = document.getElementById('selectedBar');
+    const btn = document.getElementById('compareBtn');
+    bar.style.display = selectedFinds.length > 0 ? 'flex' : 'none';
+    document.getElementById('selectedCount').textContent = `${selectedFinds.length} selected`;
+    btn.disabled = selectedFinds.length < 2;
+    updateStatsBar();
+}
+function clearSelection() { selectedFinds = []; updateSelectionUI(); if (currentTab === 'finds') renderFinds(); }
+
+// ═══════════════════════════════════════════
+// SORTING
+// ═══════════════════════════════════════════
+function sortColumn(th) {
+    const field = th.dataset.field;
+    const isFinds = th.dataset.table === 'finds';
+    const sort = isFinds ? findSort : typeSort;
+    if (sort.field === field) sort.dir = sort.dir === 'asc' ? 'desc' : 'asc';
+    else { sort.field = field; sort.dir = 'asc'; }
+    
+    const table = isFinds ? 'findsTable' : 'typesTable';
+    document.querySelectorAll(`#${table} th.sortable`).forEach(h => { h.classList.remove('sort-asc', 'sort-desc'); });
+    th.classList.add(sort.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+    
+    const arr = isFinds ? filteredFinds : filteredTypes;
+    arr.sort((a, b) => {
+        let va = getNestedValue(a, field), vb = getNestedValue(b, field);
+        if (va == null) va = ''; if (vb == null) vb = '';
+        let c = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb), undefined, {numeric: true});
+        return sort.dir === 'asc' ? c : -c;
+    });
+    if (isFinds) renderFinds(); else renderTypes();
+}
+
+// ═══════════════════════════════════════════
+// TYPE DETAIL MODAL
+// ═══════════════════════════════════════════
+function showTypeDetail(id) {
+    const t = getTypeById(id);
+    if (!t) return;
+    const typFinds = getFindsForType(id);
+    
+    // Variance analysis
+    let varianceHtml = '';
+    if (typFinds.length >= 2) {
+        const weights = typFinds.map(f => f.measurements.weight_g);
+        const diameters = typFinds.map(f => f.measurements.diameter_mm);
+        const wMean = (weights.reduce((a,b)=>a+b,0)/weights.length).toFixed(3);
+        const wStd = stdDev(weights).toFixed(3);
+        const dMean = (diameters.reduce((a,b)=>a+b,0)/diameters.length).toFixed(2);
+        const dStd = stdDev(diameters).toFixed(2);
+        varianceHtml = `
+        <div class="detail-section variance-section" style="grid-column:1/-1">
+            <h4>Variance Analysis (${typFinds.length} finds)</h4>
+            <div class="detail-grid">
+                <div>
+                    <table class="detail-table">
+                        <tr><td>Weight Mean:</td><td>${wMean}g</td></tr>
+                        <tr><td>Weight Range:</td><td>${Math.min(...weights).toFixed(2)}g – ${Math.max(...weights).toFixed(2)}g</td></tr>
+                        <tr><td>Weight Std Dev:</td><td>${wStd}g</td></tr>
+                        <tr><td>Type Standard:</td><td>${t.typical_weight_range.min_g}g – ${t.typical_weight_range.max_g}g</td></tr>
+                    </table>
+                </div>
+                <div>
+                    <table class="detail-table">
+                        <tr><td>Diameter Mean:</td><td>${dMean}mm</td></tr>
+                        <tr><td>Diameter Range:</td><td>${Math.min(...diameters).toFixed(1)}mm – ${Math.max(...diameters).toFixed(1)}mm</td></tr>
+                        <tr><td>Diameter Std Dev:</td><td>${dStd}mm</td></tr>
+                        <tr><td>Type Standard:</td><td>${t.typical_diameter_range.min_mm}mm – ${t.typical_diameter_range.max_mm}mm</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div style="margin-top:0.8rem">
+                <div style="font-size:11px;color:var(--text2);margin-bottom:0.4rem;font-weight:600">Weight distribution per find:</div>
+                ${typFinds.map(f => {
+                    const range = t.typical_weight_range.max_g - t.typical_weight_range.min_g;
+                    const center = (t.typical_weight_range.min_g + t.typical_weight_range.max_g) / 2;
+                    const pct = Math.max(0, Math.min(100, ((f.measurements.weight_g - center + range) / (range * 2)) * 100));
+                    const inRange = f.measurements.weight_g >= t.typical_weight_range.min_g && f.measurements.weight_g <= t.typical_weight_range.max_g;
+                    return `<div class="variance-bar">
+                        <span style="font-size:11px;min-width:100px;color:var(--accent)">${f.id}</span>
+                        <div style="flex:1;height:14px;background:var(--bg);border-radius:3px;position:relative;overflow:hidden">
+                            <div style="position:absolute;left:25%;right:25%;top:0;bottom:0;background:rgba(72,187,120,0.15)"></div>
+                            <div style="position:absolute;left:${pct}%;top:0;width:3px;height:100%;background:${inRange ? 'var(--success)' : 'var(--danger)'};border-radius:2px"></div>
+                        </div>
+                        <span class="variance-value" style="color:${inRange ? 'var(--success)' : 'var(--danger)'}">${f.measurements.weight_g}g</span>
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>`;
+    }
+    
+    document.getElementById('modalTitle').textContent = `${t.name} — ${t.ruler_authority}`;
+    document.getElementById('modalBody').innerHTML = `
+        ${imgTagLarge(t.image)}
+        <div class="detail-grid">
+            <div class="detail-section">
+                <h4>Identification</h4>
+                <table class="detail-table">
+                    <tr><td>Type ID:</td><td>${t.id}</td></tr>
+                    <tr><td>Denomination:</td><td>${t.denomination}</td></tr>
+                    <tr><td>Authority:</td><td>${t.ruler_authority}</td></tr>
+                    <tr><td>Date Range:</td><td>${formatDateRange(t.date_range)} (${t.date_range.certainty} certainty)</td></tr>
+                    <tr><td>Mint:</td><td>${t.mint}</td></tr>
+                    <tr><td>Material:</td><td><span class="${materialClass(t.material)}">${t.material}</span> (${(t.fineness*100).toFixed(0)}% pure)</td></tr>
+                    <tr><td>Rarity:</td><td><span class="badge ${t.rarity_index > 7 ? 'high' : t.rarity_index > 5 ? 'medium' : 'low'}">${t.rarity_index} / 10</span></td></tr>
+                </table>
+            </div>
+            <div class="detail-section">
+                <h4>Standard Dimensions</h4>
+                <table class="detail-table">
+                    <tr><td>Weight Range:</td><td>${t.typical_weight_range.min_g}g – ${t.typical_weight_range.max_g}g</td></tr>
+                    <tr><td>Diameter Range:</td><td>${t.typical_diameter_range.min_mm}mm – ${t.typical_diameter_range.max_mm}mm</td></tr>
+                </table>
+                <h4 style="margin-top:1rem">Iconography</h4>
+                <table class="detail-table">
+                    <tr><td>Obverse:</td><td>${t.obverse.description}</td></tr>
+                    <tr><td>Obv. Legend:</td><td>${t.obverse.legend || '—'}</td></tr>
+                    <tr><td>Reverse:</td><td>${t.reverse.description}</td></tr>
+                    <tr><td>Rev. Legend:</td><td>${t.reverse.legend || '—'}</td></tr>
+                    <tr><td>Obv. Tags:</td><td>${(t.obverse.iconography_tags||[]).map(tg=>`<span class="tag">${tg}</span>`).join(' ')}</td></tr>
+                    <tr><td>Rev. Tags:</td><td>${(t.reverse.iconography_tags||[]).map(tg=>`<span class="tag">${tg}</span>`).join(' ')}</td></tr>
+                </table>
+            </div>
+            <div class="detail-section" style="grid-column:1/-1">
+                <h4>Historical Significance</h4>
+                <p style="font-size:13px;line-height:1.6;color:var(--text)">${t.historical_significance}</p>
+                <p style="font-size:12px;color:var(--text2);margin-top:0.5rem"><strong>References:</strong> ${t.references.join('; ')}</p>
+            </div>
+            ${varianceHtml}
+            <div class="detail-section" style="grid-column:1/-1">
+                <h4>Associated Finds (${typFinds.length})</h4>
+                ${typFinds.length ? typFinds.map(f => `
+                    <div class="find-mini-card" onclick="showFindDetail('${f.id}')">
+                        ${f.image ? `<img src="${f.image}" alt="${f.id}" onerror="this.style.display='none'">` : '<div style="width:50px;height:50px;background:var(--bg3);border-radius:6px;display:flex;align-items:center;justify-content:center">🪙</div>'}
+                        <div class="info">
+                            <div class="id">${f.id}</div>
+                            <div class="meta">${f.find_location.site_name}, ${f.find_location.country} · ${f.condition.wear_grade} · ${f.measurements.weight_g}g</div>
+                        </div>
+                    </div>
+                `).join('') : '<p style="color:var(--text2)">No finds recorded for this type</p>'}
+            </div>
+        </div>
+    `;
+    document.getElementById('modal').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════
+// FIND DETAIL MODAL
+// ═══════════════════════════════════════════
+function showFindDetail(id) {
+    const f = finds.find(x => x.id === id);
+    if (!f) return;
+    const type = getTypeById(f.type_id);
+    
+    const impList = [];
+    if (f.imperfections.off_centre) impList.push('Off-centre strike');
+    if (f.imperfections.double_strike) impList.push('Double strike');
+    if (f.imperfections.die_crack) impList.push('Die crack');
+    if (f.imperfections.clipping) impList.push('Clipping');
+    if (f.imperfections.other && f.imperfections.other !== 'none') impList.push(f.imperfections.other);
+    
+    document.getElementById('modalTitle').textContent = `${f.id} — ${type ? type.name : f.type_id}`;
+    document.getElementById('modalBody').innerHTML = `
+        ${imgTagLarge(f.image)}
+        <div class="detail-grid">
+            <div class="detail-section">
+                <h4>Find Information</h4>
+                <table class="detail-table">
+                    <tr><td>Find ID:</td><td>${f.id}</td></tr>
+                    <tr><td>Coin Type:</td><td><span class="type-link" onclick="showTypeDetail('${f.type_id}')">${type ? type.name : f.type_id}</span></td></tr>
+                    <tr><td>Material:</td><td><span class="${materialClass(type?.material)}">${type?.material || '?'}</span></td></tr>
+                    <tr><td>Excavation Date:</td><td>${f.excavation_date}</td></tr>
+                    <tr><td>Current Location:</td><td>${f.current_location}</td></tr>
+                </table>
+            </div>
+            <div class="detail-section">
+                <h4>Measurements</h4>
+                <table class="detail-table">
+                    <tr><td>Weight:</td><td>${f.measurements.weight_g}g ${type ? `<span style="color:var(--text2)">(std: ${type.typical_weight_range.min_g}–${type.typical_weight_range.max_g}g)</span>` : ''}</td></tr>
+                    <tr><td>Diameter:</td><td>${f.measurements.diameter_mm}mm ${type ? `<span style="color:var(--text2)">(std: ${type.typical_diameter_range.min_mm}–${type.typical_diameter_range.max_mm}mm)</span>` : ''}</td></tr>
+                    <tr><td>Thickness:</td><td>${f.measurements.thickness_mm}mm</td></tr>
+                    <tr><td>Die Axis:</td><td>${f.die_axis}°</td></tr>
+                </table>
+            </div>
+            <div class="detail-section">
+                <h4>Condition</h4>
+                <table class="detail-table">
+                    <tr><td>Wear Grade:</td><td><span class="badge grade">${f.condition.wear_grade}</span></td></tr>
+                    <tr><td>Damage:</td><td>${f.condition.damage || 'none'}</td></tr>
+                    <tr><td>Patina:</td><td>${f.condition.patina || 'none'}</td></tr>
+                    <tr><td>Imperfections:</td><td>${impList.length ? impList.join('; ') : 'None'}</td></tr>
+                </table>
+            </div>
+            <div class="detail-section">
+                <h4>Find Context</h4>
+                <table class="detail-table">
+                    <tr><td>Site:</td><td>${f.find_location.site_name}</td></tr>
+                    <tr><td>Country:</td><td>${f.find_location.country}</td></tr>
+                    <tr><td>Coordinates:</td><td>${f.find_location.coordinates.lat.toFixed(4)}, ${f.find_location.coordinates.lon.toFixed(4)}</td></tr>
+                    <tr><td>Stratigraphy:</td><td>${f.stratigraphy}</td></tr>
+                    ${f.scientific_dating ? `<tr><td>Scientific Dating:</td><td>${f.scientific_dating}</td></tr>` : ''}
+                </table>
+            </div>
+            <div class="detail-section" style="grid-column:1/-1">
+                <h4>Archaeological Context</h4>
+                <p style="font-size:13px;line-height:1.6">${f.archaeological_context}</p>
+                <p style="font-size:12px;color:var(--text2);margin-top:0.5rem"><strong>Associated finds:</strong> ${(f.associated_finds||[]).join(', ')}</p>
+            </div>
+            <div class="detail-section" style="grid-column:1/-1">
+                <h4>Provenance</h4>
+                <table class="detail-table">
+                    ${f.provenance.map(p => `<tr><td>${p.date}</td><td>${p.event.replace(/_/g, ' ')} — ${p.institution || p.location}</td></tr>`).join('')}
+                </table>
+            </div>
+            ${f.notes ? `<div class="detail-section" style="grid-column:1/-1"><h4>Notes</h4><p style="font-size:13px;line-height:1.6;font-style:italic">${f.notes}</p></div>` : ''}
+        </div>
+    `;
+    document.getElementById('modal').style.display = 'block';
+}
+
+function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+// ═══════════════════════════════════════════
+// MAP VIEW
+// ═══════════════════════════════════════════
+function renderMap() {
+    if (!leafletMap) {
+        leafletMap = L.map('map').setView([42, 15], 4);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
+            maxZoom: 18
+        }).addTo(leafletMap);
+    }
+    setTimeout(() => leafletMap.invalidateSize(), 100);
+    
+    mapMarkers.forEach(m => leafletMap.removeLayer(m));
+    mapMarkers = [];
+    
+    const displayFinds = getDisplayFinds();
+    const bounds = [];
+    displayFinds.forEach(f => {
+        const type = getTypeById(f.type_id);
+        const lat = f.find_location.coordinates.lat;
+        const lon = f.find_location.coordinates.lon;
+        bounds.push([lat, lon]);
+        
+        const marker = L.marker([lat, lon]).addTo(leafletMap);
+        marker.bindPopup(`
+            <div style="min-width:180px">
+                <div class="popup-id" style="font-weight:700;color:#4ea8de;margin-bottom:4px">${f.id}</div>
+                <div style="margin-bottom:4px"><strong>${type ? type.name : f.type_id}</strong></div>
+                <div style="font-size:11px;color:#8899b0">
+                    ${f.find_location.site_name}<br>
+                    ${f.condition.wear_grade} · ${f.measurements.weight_g}g<br>
+                    ${f.excavation_date}
+                </div>
+                <div style="margin-top:6px"><a href="#" onclick="event.preventDefault();showFindDetail('${f.id}')" style="color:#4ea8de;font-size:11px">View details →</a></div>
+            </div>
+        `);
+        mapMarkers.push(marker);
+    });
+    
+    if (bounds.length) leafletMap.fitBounds(bounds, { padding: [40, 40] });
+}
+
+// ═══════════════════════════════════════════
+// COMPARISON VIEW
+// ═══════════════════════════════════════════
+function showComparison() {
+    if (selectedFinds.length < 2) return;
+    currentTab = 'comparison';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    ['typesView','findsView','mapView','statisticsView'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById('comparisonView').style.display = 'block';
+    
+    const selData = finds.filter(f => selectedFinds.includes(f.id));
+    const fields = [
+        {key: 'id', label: 'Find ID'},
+        {key: 'type_id', label: 'Type'},
+        {key: '_typeName', label: 'Name'},
+        {key: 'measurements.weight_g', label: 'Weight (g)', numeric: true},
+        {key: 'measurements.diameter_mm', label: 'Diameter (mm)', numeric: true},
+        {key: 'measurements.thickness_mm', label: 'Thickness (mm)', numeric: true},
+        {key: 'die_axis', label: 'Die Axis (°)', numeric: true},
+        {key: 'condition.wear_grade', label: 'Wear Grade'},
+        {key: 'condition.damage', label: 'Damage'},
+        {key: 'condition.patina', label: 'Patina'},
+        {key: 'find_location.site_name', label: 'Site'},
+        {key: 'find_location.country', label: 'Country'},
+        {key: 'excavation_date', label: 'Excavation Date'},
+        {key: 'current_location', label: 'Current Location'},
+    ];
+    
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h3>Comparison — ${selData.length} finds</h3>
+        <button class="btn" onclick="switchTab('finds')">← Back</button>
+    </div>`;
+    
+    // Images row
+    html += `<div style="display:flex;gap:1rem;margin-bottom:1.5rem;overflow-x:auto">
+        ${selData.map(f => `<div style="text-align:center;min-width:120px">
+            ${f.image ? `<img src="${f.image}" style="width:100px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" onerror="this.style.display='none'" alt="">` : ''}
+            <div style="font-size:11px;color:var(--accent);margin-top:0.3rem;font-weight:600">${f.id}</div>
+        </div>`).join('')}
+    </div>`;
+    
+    html += '<table class="comparison-table"><tr><th>Property</th>';
+    selData.forEach(f => html += `<th>${f.id}</th>`);
+    html += '</tr>';
+    
+    fields.forEach(fld => {
+        const vals = selData.map(f => {
+            if (fld.key === '_typeName') { const t = getTypeById(f.type_id); return t ? t.name : '?'; }
+            return getNestedValue(f, fld.key);
+        });
+        const allSame = vals.every(v => v === vals[0]);
+        html += `<tr><td><strong>${fld.label}</strong></td>`;
+        vals.forEach(v => html += `<td class="${!allSame && fld.numeric ? 'diff-highlight' : ''}">${v != null ? v : '—'}</td>`);
+        html += '</tr>';
+    });
+    html += '</table>';
+    
+    // Variance summary if same type
+    const typeIds = [...new Set(selData.map(f => f.type_id))];
+    if (typeIds.length === 1) {
+        const type = getTypeById(typeIds[0]);
+        const weights = selData.map(f => f.measurements.weight_g);
+        const diameters = selData.map(f => f.measurements.diameter_mm);
+        html += `<div style="margin-top:1.5rem;padding:1rem;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+            <h4 style="color:var(--accent);font-size:12px;text-transform:uppercase;margin-bottom:0.8rem">Variance Summary — ${type ? type.name : typeIds[0]}</h4>
+            <div class="detail-grid">
+                <table class="detail-table">
+                    <tr><td>Weight Mean:</td><td>${(weights.reduce((a,b)=>a+b,0)/weights.length).toFixed(3)}g</td></tr>
+                    <tr><td>Weight Std Dev:</td><td>${stdDev(weights).toFixed(3)}g</td></tr>
+                    <tr><td>Weight Range:</td><td>${Math.min(...weights).toFixed(2)}g – ${Math.max(...weights).toFixed(2)}g</td></tr>
+                </table>
+                <table class="detail-table">
+                    <tr><td>Diameter Mean:</td><td>${(diameters.reduce((a,b)=>a+b,0)/diameters.length).toFixed(2)}mm</td></tr>
+                    <tr><td>Diameter Std Dev:</td><td>${stdDev(diameters).toFixed(2)}mm</td></tr>
+                    <tr><td>Diameter Range:</td><td>${Math.min(...diameters).toFixed(1)}mm – ${Math.max(...diameters).toFixed(1)}mm</td></tr>
+                </table>
+            </div>
+        </div>`;
+    }
+    
+    document.getElementById('comparisonView').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════
+// STATISTICS VIEW
+// ═══════════════════════════════════════════
+function renderStatistics() {
+    const types = getDisplayTypes();
+    const fds = getDisplayFinds();
+    const content = document.getElementById('statisticsView');
+    
+    if (!types.length && !fds.length) { content.innerHTML = '<p class="no-data">No data</p>'; return; }
+    
+    const matCounts = {}; types.forEach(t => matCounts[t.material] = (matCounts[t.material]||0)+1);
+    const maxMat = Math.max(...Object.values(matCounts), 1);
+    
+    const countryCounts = {}; fds.forEach(f => { const c = f.find_location.country; countryCounts[c] = (countryCounts[c]||0)+1; });
+    const maxCountry = Math.max(...Object.values(countryCounts), 1);
+    
+    const gradeCounts = {}; fds.forEach(f => { const g = f.condition.wear_grade; gradeCounts[g] = (gradeCounts[g]||0)+1; });
+    
+    const weights = fds.map(f => f.measurements.weight_g);
+    const diameters = fds.map(f => f.measurements.diameter_mm);
+    const avg = arr => arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2) : '—';
+    
+    const rarBuckets = {'1-3': 0, '4-6': 0, '7-8': 0, '9-10': 0};
+    types.forEach(t => { const r = t.rarity_index; if (r<=3) rarBuckets['1-3']++; else if (r<=6) rarBuckets['4-6']++; else if (r<=8) rarBuckets['7-8']++; else rarBuckets['9-10']++; });
+    const maxRar = Math.max(...Object.values(rarBuckets), 1);
+    
+    // Per-type variance
+    let typeVarianceHtml = '';
+    types.forEach(t => {
+        const tf = fds.filter(f => f.type_id === t.id);
+        if (tf.length < 2) return;
+        const w = tf.map(f => f.measurements.weight_g);
+        const d = tf.map(f => f.measurements.diameter_mm);
+        typeVarianceHtml += `
+            <div class="stat-card">
+                <h4>${t.name} Variance (${tf.length} finds)</h4>
+                <div class="stat-row"><span class="label">Weight μ</span><span class="value">${avg(w)}g</span></div>
+                <div class="stat-row"><span class="label">Weight σ</span><span class="value">${stdDev(w).toFixed(3)}g</span></div>
+                <div class="stat-row"><span class="label">Weight Range</span><span class="value">${Math.min(...w).toFixed(2)}–${Math.max(...w).toFixed(2)}g</span></div>
+                <div class="stat-row"><span class="label">Diameter μ</span><span class="value">${avg(d)}mm</span></div>
+                <div class="stat-row"><span class="label">Diameter σ</span><span class="value">${stdDev(d).toFixed(2)}mm</span></div>
+                <div class="stat-row"><span class="label">Diameter Range</span><span class="value">${Math.min(...d).toFixed(1)}–${Math.max(...d).toFixed(1)}mm</span></div>
+            </div>`;
+    });
+    
+    content.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <h3>Database Statistics</h3>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Overview</h4>
+                <div class="stat-row"><span class="label">Coin Types</span><span class="value">${types.length}</span></div>
+                <div class="stat-row"><span class="label">Individual Finds</span><span class="value">${fds.length}</span></div>
+                <div class="stat-row"><span class="label">Countries</span><span class="value">${Object.keys(countryCounts).length}</span></div>
+                ${weights.length ? `
+                <div class="stat-row"><span class="label">Avg Weight</span><span class="value">${avg(weights)}g</span></div>
+                <div class="stat-row"><span class="label">Weight Range</span><span class="value">${Math.min(...weights).toFixed(2)}–${Math.max(...weights).toFixed(2)}g</span></div>
+                <div class="stat-row"><span class="label">Avg Diameter</span><span class="value">${avg(diameters)}mm</span></div>
+                ` : ''}
+            </div>
+            <div class="stat-card">
+                <h4>By Material</h4>
+                ${Object.entries(matCounts).sort((a,b)=>b[1]-a[1]).map(([m,c]) => `
+                    <div class="stat-bar">
+                        <span class="stat-bar-label"><span class="${materialClass(m)}">${m}</span></span>
+                        <div class="stat-bar-fill" style="width:${c/maxMat*120}px;background:${m==='Gold'?'var(--gold)':m==='Silver'?'var(--silver)':'var(--bronze)'}"></div>
+                        <span class="stat-bar-value">${c}</span>
+                    </div>`).join('')}
+            </div>
+            <div class="stat-card">
+                <h4>Finds by Country</h4>
+                ${Object.entries(countryCounts).sort((a,b)=>b[1]-a[1]).map(([c,n]) => `
+                    <div class="stat-bar">
+                        <span class="stat-bar-label">${c}</span>
+                        <div class="stat-bar-fill" style="width:${n/maxCountry*120}px;background:var(--accent)"></div>
+                        <span class="stat-bar-value">${n}</span>
+                    </div>`).join('')}
+            </div>
+            <div class="stat-card">
+                <h4>Rarity Distribution</h4>
+                ${Object.entries(rarBuckets).map(([l,c]) => `
+                    <div class="stat-bar">
+                        <span class="stat-bar-label">${l}</span>
+                        <div class="stat-bar-fill" style="width:${c/maxRar*120}px;background:var(--accent)"></div>
+                        <span class="stat-bar-value">${c}</span>
+                    </div>`).join('')}
+            </div>
+            <div class="stat-card">
+                <h4>Condition Grades</h4>
+                ${Object.entries(gradeCounts).sort((a,b)=>b[1]-a[1]).map(([g,c]) => `
+                    <div class="stat-row"><span class="label">${g}</span><span class="value">${c}</span></div>
+                `).join('')}
+            </div>
+            ${typeVarianceHtml}
+        </div>
+    `;
+}
+
+// ═══════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════
+function exportData(format) {
+    if (currentTab === 'types' || currentTab === 'statistics') {
+        const data = getDisplayTypes();
+        if (format === 'json') downloadFile(JSON.stringify(data, null, 2), 'coinsoft_types.json', 'application/json');
+        else {
+            const headers = ['ID','Name','Authority','Start_Year','End_Year','Material','Denomination','Mint','Rarity','Weight_Min','Weight_Max','Diameter_Min','Diameter_Max'];
+            let csv = headers.join(',') + '\n';
+            data.forEach(t => csv += [t.id,`"${t.name}"`,`"${t.ruler_authority}"`,t.date_range.start_year,t.date_range.end_year,t.material,t.denomination,`"${t.mint}"`,t.rarity_index,t.typical_weight_range.min_g,t.typical_weight_range.max_g,t.typical_diameter_range.min_mm,t.typical_diameter_range.max_mm].join(',')+'\n');
+            downloadFile(csv, 'coinsoft_types.csv', 'text/csv');
+        }
+    } else {
+        const data = selectedFinds.length ? finds.filter(f => selectedFinds.includes(f.id)) : getDisplayFinds();
+        if (format === 'json') downloadFile(JSON.stringify(data, null, 2), 'coinsoft_finds.json', 'application/json');
+        else {
+            const headers = ['ID','Type_ID','Weight_g','Diameter_mm','Thickness_mm','Die_Axis','Grade','Damage','Site','Country','Lat','Lon','Excavation_Date','Current_Location'];
+            let csv = headers.join(',') + '\n';
+            data.forEach(f => csv += [f.id,f.type_id,f.measurements.weight_g,f.measurements.diameter_mm,f.measurements.thickness_mm,f.die_axis,f.condition.wear_grade,`"${f.condition.damage}"`,`"${f.find_location.site_name}"`,`"${f.find_location.country}"`,f.find_location.coordinates.lat,f.find_location.coordinates.lon,f.excavation_date,`"${f.current_location}"`].join(',')+'\n');
+            downloadFile(csv, 'coinsoft_finds.csv', 'text/csv');
+        }
+    }
+}
+function downloadFile(content, filename, type) {
+    const blob = new Blob([content], {type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════
+// EVENT LISTENERS
+// ═══════════════════════════════════════════
+const debouncedFilter = debounce(applyFilters, 250);
+const debouncedQuickSearch = debounce(() => { quickSearchTerm = document.getElementById('quickSearch').value.toLowerCase(); renderCurrentView(); updateStatsBar(); }, 200);
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadData();
+    
+    ['generalSearch','yearMin','yearMax','weightMin','weightMax','diameterMin','diameterMax','rarityMin','rarityMax'].forEach(id =>
+        document.getElementById(id).addEventListener('input', debouncedFilter));
+    ['authorityFilter','conditionFilter'].forEach(id =>
+        document.getElementById(id).addEventListener('change', applyFilters));
+    document.querySelectorAll('[id^="mat-"]').forEach(cb => cb.addEventListener('change', applyFilters));
+    document.getElementById('quickSearch').addEventListener('input', debouncedQuickSearch);
+    
+    document.querySelectorAll('.data-table th.sortable').forEach(th => th.addEventListener('click', () => sortColumn(th)));
+    
+    document.getElementById('selectAllFinds').addEventListener('change', e => {
+        const df = getDisplayFinds();
+        if (e.target.checked) selectedFinds = [...new Set([...selectedFinds, ...df.map(f => f.id)])];
+        else { const ids = new Set(df.map(f => f.id)); selectedFinds = selectedFinds.filter(id => !ids.has(id)); }
+        updateSelectionUI(); renderFinds();
+    });
+    
+    window.addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+});
+</script>
 </body>
 </html>

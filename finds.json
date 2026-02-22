@@ -1,0 +1,370 @@
+{
+  "finds": [
+    {
+      "id": "FIND-ROM-001",
+      "type_id": "ROM_AUR",
+      "measurements": {"weight_g": 7.87, "diameter_mm": 19.4, "thickness_mm": 1.8},
+      "die_axis": 180,
+      "condition": {"wear_grade": "VF", "damage": "none", "patina": "minimal"},
+      "find_location": {
+        "site_name": "Vienne Roman villa complex",
+        "coordinates": {"lat": 45.5258, "lon": 4.8763},
+        "country": "France"
+      },
+      "excavation_date": "2019-06-15",
+      "scientific_dating": null,
+      "stratigraphy": "Layer III, Roman villa complex, destruction horizon",
+      "archaeological_context": "Found in situ within collapsed wall debris of a high-status villa, suggesting concealment during period of unrest",
+      "associated_finds": ["terra sigillata (Drag. 29)", "bronze sestertii (3)", "glass vessels", "iron nails"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": false, "clipping": false, "other": "none"},
+      "current_location": "Musée gallo-romain de Lyon-Fourvière",
+      "provenance": [
+        {"date": "2019", "event": "archaeological_excavation", "location": "Vienne, France"},
+        {"date": "2020", "event": "conservation_treatment", "institution": "Lyon University"},
+        {"date": "2020", "event": "transferred_to_museum", "institution": "Musée gallo-romain de Lyon-Fourvière"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Aureus_of_Augustus%2C_Lugdunum_mint.jpg/440px-Aureus_of_Augustus%2C_Lugdunum_mint.jpg",
+      "notes": "Exceptional preservation, minimal wear suggests rapid burial shortly after minting"
+    },
+    {
+      "id": "FIND-ROM-002",
+      "type_id": "ROM_AUR",
+      "measurements": {"weight_g": 7.72, "diameter_mm": 19.1, "thickness_mm": 1.9},
+      "die_axis": 175,
+      "condition": {"wear_grade": "F", "damage": "scratches", "patina": "light surface deposits"},
+      "find_location": {
+        "site_name": "Kalkriese battlefield site",
+        "coordinates": {"lat": 52.4075, "lon": 8.1308},
+        "country": "Germany"
+      },
+      "excavation_date": "2016-08-22",
+      "scientific_dating": null,
+      "stratigraphy": "Sandy loam layer associated with Varian disaster (9 AD), military destruction context",
+      "archaeological_context": "Found with military equipment scatter, likely lost during Battle of Teutoburg Forest retreat",
+      "associated_finds": ["legionary pilum heads (2)", "bronze belt fittings", "lead sling bullets", "horse harness fragments"],
+      "imperfections": {"off_centre": true, "double_strike": false, "die_crack": false, "clipping": false, "other": "slight off-centre strike on obverse, ~1mm south"},
+      "current_location": "Museum und Park Kalkriese",
+      "provenance": [
+        {"date": "2016", "event": "archaeological_excavation", "location": "Kalkriese, Germany"},
+        {"date": "2017", "event": "XRF_analysis", "institution": "University of Osnabrück"},
+        {"date": "2017", "event": "permanent_display", "institution": "Museum und Park Kalkriese"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Roman_aureus_Augustus_Lugdunum.jpg/440px-Roman_aureus_Augustus_Lugdunum.jpg",
+      "notes": "Surface scratches consistent with soil movement. Off-centre strike suggests rushed minting. Weight slightly below standard."
+    },
+    {
+      "id": "FIND-ROM-003",
+      "type_id": "ROM_AUR",
+      "measurements": {"weight_g": 7.94, "diameter_mm": 19.8, "thickness_mm": 1.7},
+      "die_axis": 185,
+      "condition": {"wear_grade": "EF", "damage": "none", "patina": "none"},
+      "find_location": {
+        "site_name": "Pompeii, House of the Faun",
+        "coordinates": {"lat": 40.7508, "lon": 14.4846},
+        "country": "Italy"
+      },
+      "excavation_date": "2022-03-10",
+      "scientific_dating": "Terminus ante quem 79 AD (Vesuvius eruption)",
+      "stratigraphy": "Volcanic ash layer, floor level of atrium",
+      "archaeological_context": "Part of a small coin hoard concealed beneath mosaic floor; sealed by Vesuvian eruption deposits",
+      "associated_finds": ["gold ring with carnelian intaglio", "silver denarii (12)", "bronze asses (8)", "glass perfume bottle"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": true, "clipping": false, "other": "Fine die crack running from 11 o'clock to 2 o'clock on obverse"},
+      "current_location": "Museo Archeologico Nazionale di Napoli",
+      "provenance": [
+        {"date": "2022", "event": "archaeological_excavation", "location": "Pompeii, Italy"},
+        {"date": "2022", "event": "laser_cleaning", "institution": "Herculaneum Conservation Lab"},
+        {"date": "2023", "event": "publication", "institution": "Soprintendenza di Pompei"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Augustan_aureus_obverse.jpg/440px-Augustan_aureus_obverse.jpg",
+      "notes": "Near-perfect preservation due to volcanic sealing. Die crack indicates late die state. Weight slightly above standard — full-weight specimen."
+    },
+    {
+      "id": "FIND-GRK-001",
+      "type_id": "GRK_TET",
+      "measurements": {"weight_g": 17.18, "diameter_mm": 24.7, "thickness_mm": 2.2},
+      "die_axis": 15,
+      "condition": {"wear_grade": "EF", "damage": "edge_chip", "patina": "dark_toning"},
+      "find_location": {
+        "site_name": "Sanctuary of Poseidon, Sounion",
+        "coordinates": {"lat": 37.6553, "lon": 24.0197},
+        "country": "Greece"
+      },
+      "excavation_date": "2017-09-04",
+      "scientific_dating": null,
+      "stratigraphy": "Votive deposit beneath altar foundation, Phase III",
+      "archaeological_context": "Ritual deposit associated with temple renovation, placed intentionally as votive offering to Poseidon",
+      "associated_finds": ["bronze dedications (miniature tridents)", "black-figure pottery sherds", "marble statue fragments"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": false, "clipping": false, "other": "small edge chip at 4 o'clock, ancient damage"},
+      "current_location": "National Archaeological Museum, Athens",
+      "provenance": [
+        {"date": "2017", "event": "archaeological_excavation", "location": "Sounion, Greece"},
+        {"date": "2018", "event": "numismatic_analysis", "institution": "Athens Numismatic Museum"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Tetradrachm_Athens_480-420BC_MBA_Lyon.jpg/440px-Tetradrachm_Athens_480-420BC_MBA_Lyon.jpg",
+      "notes": "Sharp strike with full incuse square visible. Dark toning typical of long burial in calcareous soil. Votive context suggests high value placed on this specimen."
+    },
+    {
+      "id": "FIND-GRK-002",
+      "type_id": "GRK_TET",
+      "measurements": {"weight_g": 17.05, "diameter_mm": 25.1, "thickness_mm": 2.0},
+      "die_axis": 10,
+      "condition": {"wear_grade": "VF", "damage": "test_cut", "patina": "green_deposits"},
+      "find_location": {
+        "site_name": "Asyut Hoard (Egypt)",
+        "coordinates": {"lat": 27.1783, "lon": 31.1859},
+        "country": "Egypt"
+      },
+      "excavation_date": "2014-11-20",
+      "scientific_dating": null,
+      "stratigraphy": "Ceramic vessel hoard, beneath mud-brick floor of Ptolemaic-era structure",
+      "archaeological_context": "Part of a mixed hoard of 47 tetradrachms from various mints, concealed in a purpose-made pottery jar",
+      "associated_finds": ["Aeginetan staters (5)", "Corinthian staters (3)", "Persian sigloi (11)", "ceramic storage jar"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": false, "clipping": false, "other": "Ancient test cut on edge (2mm deep), standard banking verification practice"},
+      "current_location": "Egyptian Museum, Cairo",
+      "provenance": [
+        {"date": "2014", "event": "rescue_excavation", "location": "Asyut, Egypt"},
+        {"date": "2015", "event": "hoard_cataloguing", "institution": "Supreme Council of Antiquities"},
+        {"date": "2016", "event": "publication", "institution": "American Journal of Numismatics"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Tetradrachme_Ath%C3%A8nes_chouette_revers.jpg/440px-Tetradrachme_Ath%C3%A8nes_chouette_revers.jpg",
+      "notes": "Test cut demonstrates use as trade currency far from Athens. Green copper deposits from proximity to bronze objects in hoard."
+    },
+    {
+      "id": "FIND-GRK-003",
+      "type_id": "GRK_TET",
+      "measurements": {"weight_g": 16.92, "diameter_mm": 24.3, "thickness_mm": 2.3},
+      "die_axis": 20,
+      "condition": {"wear_grade": "F", "damage": "corrosion", "patina": "heavy_encrustation"},
+      "find_location": {
+        "site_name": "Agora of Athens excavation",
+        "coordinates": {"lat": 37.9747, "lon": 23.7227},
+        "country": "Greece"
+      },
+      "excavation_date": "2020-05-12",
+      "scientific_dating": null,
+      "stratigraphy": "Debris fill within cistern, late 5th century context",
+      "archaeological_context": "Single coin loss in public space, found within silted cistern fill with domestic refuse",
+      "associated_finds": ["ostraka (sherds with names)", "loom weights", "cooking ware fragments"],
+      "imperfections": {"off_centre": true, "double_strike": false, "die_crack": true, "clipping": false, "other": "Off-centre strike (~2mm) and die crack on reverse, worn die state"},
+      "current_location": "Stoa of Attalos Museum, Athens",
+      "provenance": [
+        {"date": "2020", "event": "archaeological_excavation", "location": "Athens, Greece"},
+        {"date": "2021", "event": "conservation", "institution": "American School of Classical Studies at Athens"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Ath%C3%A8nes_-_T%C3%A9tradrachme.jpg/440px-Ath%C3%A8nes_-_T%C3%A9tradrachme.jpg",
+      "notes": "Heavy circulation wear and off-centre strike. Die crack suggests late die state. Weight loss from circulation wear. Found as casual loss rather than deliberate deposit."
+    },
+    {
+      "id": "FIND-MED-001",
+      "type_id": "MED_PEN",
+      "measurements": {"weight_g": 1.34, "diameter_mm": 18.3, "thickness_mm": 0.9},
+      "die_axis": 90,
+      "condition": {"wear_grade": "VF", "damage": "slight_bend", "patina": "toned"},
+      "find_location": {
+        "site_name": "Medieval settlement, Cheapside",
+        "coordinates": {"lat": 51.5155, "lon": -0.0922},
+        "country": "United Kingdom"
+      },
+      "excavation_date": "2021-04-18",
+      "scientific_dating": null,
+      "stratigraphy": "Layer V, medieval midden deposit, 13th-14th century ceramic horizon",
+      "archaeological_context": "Found in domestic refuse deposit behind merchant's property, indicating casual loss during market trading",
+      "associated_finds": ["pottery vessels (London-type ware)", "bone needles", "leather shoe fragments", "iron knife blade"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": false, "clipping": false, "other": "Slight bend from medieval use or post-depositional pressure"},
+      "current_location": "Museum of London",
+      "provenance": [
+        {"date": "2021", "event": "commercial_excavation", "location": "London, UK"},
+        {"date": "2022", "event": "analysis", "institution": "Museum of London"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/English_long_cross_penny.jpg/440px-English_long_cross_penny.jpg",
+      "notes": "Typical circulation wear for urban find. Slight bend may be from trampling."
+    },
+    {
+      "id": "FIND-MED-002",
+      "type_id": "MED_PEN",
+      "measurements": {"weight_g": 1.28, "diameter_mm": 17.9, "thickness_mm": 0.8},
+      "die_axis": 85,
+      "condition": {"wear_grade": "G", "damage": "clipped", "patina": "dark_encrustation"},
+      "find_location": {
+        "site_name": "Winchelsea medieval port",
+        "coordinates": {"lat": 50.9285, "lon": 0.7036},
+        "country": "United Kingdom"
+      },
+      "excavation_date": "2019-07-30",
+      "scientific_dating": null,
+      "stratigraphy": "Harbour silts, medieval waterfront reclamation layer",
+      "archaeological_context": "Found in waterlogged harbour deposits, likely dropped during dockside transaction",
+      "associated_finds": ["wine barrel staves", "rope fragments", "Saintonge pottery (French import)", "fish bones"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": false, "clipping": true, "other": "Deliberately clipped on two edges, reducing weight by ~0.1g — evidence of currency fraud"},
+      "current_location": "Hastings Museum and Art Gallery",
+      "provenance": [
+        {"date": "2019", "event": "archaeological_excavation", "location": "Winchelsea, UK"},
+        {"date": "2020", "event": "X-ray_analysis", "institution": "British Museum"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Edw_I_Canterbury_penny.jpg/440px-Edw_I_Canterbury_penny.jpg",
+      "notes": "Clipping clearly visible — precisely the crime the long cross design was meant to prevent. Dark encrustation from waterlogged conditions."
+    },
+    {
+      "id": "FIND-MED-003",
+      "type_id": "MED_PEN",
+      "measurements": {"weight_g": 1.42, "diameter_mm": 18.8, "thickness_mm": 0.9},
+      "die_axis": 95,
+      "condition": {"wear_grade": "EF", "damage": "none", "patina": "light_toning"},
+      "find_location": {
+        "site_name": "Tutbury Castle hoard",
+        "coordinates": {"lat": 52.8622, "lon": -1.6818},
+        "country": "United Kingdom"
+      },
+      "excavation_date": "2023-02-14",
+      "scientific_dating": null,
+      "stratigraphy": "Within collapsed masonry, castle bailey, 14th century destruction layer",
+      "archaeological_context": "Part of a hoard of 23 pennies concealed in a leather purse within castle wall, likely hidden during period of civil unrest",
+      "associated_finds": ["leather purse fragments", "silver halfpennies (6)", "bronze ring brooch", "iron key"],
+      "imperfections": {"off_centre": false, "double_strike": true, "die_crack": false, "clipping": false, "other": "Slight double strike visible on obverse legend — letters ghosted ~0.5mm offset"},
+      "current_location": "British Museum, London",
+      "provenance": [
+        {"date": "2023", "event": "detectorist_find", "location": "Tutbury, Staffordshire, UK"},
+        {"date": "2023", "event": "treasure_inquest", "institution": "HM Coroner"},
+        {"date": "2024", "event": "acquired", "institution": "British Museum"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Edward_I_Penny.jpg/440px-Edward_I_Penny.jpg",
+      "notes": "Unusually high weight — full standard. Double strike is a desirable die variety. Hoard context explains excellent preservation."
+    },
+    {
+      "id": "FIND-CEL-001",
+      "type_id": "CEL_STA",
+      "measurements": {"weight_g": 6.83, "diameter_mm": 16.8, "thickness_mm": 2.4},
+      "die_axis": 270,
+      "condition": {"wear_grade": "AU", "damage": "none", "patina": "lustrous"},
+      "find_location": {
+        "site_name": "Oppidum of Bibracte",
+        "coordinates": {"lat": 46.9264, "lon": 4.0383},
+        "country": "France"
+      },
+      "excavation_date": "2020-08-05",
+      "scientific_dating": "Radiocarbon date from associated charcoal: 70-40 BC (2σ)",
+      "stratigraphy": "Storage pit within artisan quarter, sealed by destruction layer",
+      "archaeological_context": "Part of a hoard of 7 gold staters found in a ceramic jar within a metalworker's workshop, likely concealed before Roman siege",
+      "associated_finds": ["bronze torcs (2)", "iron sword fragments", "pottery with La Tène decoration", "crucible fragments"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": false, "clipping": false, "other": "none — exceptional strike quality"},
+      "current_location": "Musée de Bibracte, Mont Beuvray",
+      "provenance": [
+        {"date": "2020", "event": "archaeological_excavation", "location": "Mont Beuvray, France"},
+        {"date": "2021", "event": "specialist_analysis", "institution": "CNRS Paris"},
+        {"date": "2021", "event": "permanent_display", "institution": "Musée de Bibracte"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Statere_d%27oro_degli_ambiani%2C_60-50_ac._ca.jpg/440px-Statere_d%27oro_degli_ambiani%2C_60-50_ac._ca.jpg",
+      "notes": "Exceptional preservation, likely hoarded shortly after minting. Lustrous surfaces suggest minimal handling."
+    },
+    {
+      "id": "FIND-CEL-002",
+      "type_id": "CEL_STA",
+      "measurements": {"weight_g": 6.65, "diameter_mm": 16.2, "thickness_mm": 2.5},
+      "die_axis": 260,
+      "condition": {"wear_grade": "VF", "damage": "scratches", "patina": "soil_deposits"},
+      "find_location": {
+        "site_name": "Hallaton Treasure site",
+        "coordinates": {"lat": 52.5619, "lon": -0.8483},
+        "country": "United Kingdom"
+      },
+      "excavation_date": "2018-10-12",
+      "scientific_dating": null,
+      "stratigraphy": "Iron Age ritual deposit, pit complex associated with shrine",
+      "archaeological_context": "Found alongside British Celtic coins in a ritual deposit, indicating cross-Channel trade or diplomatic exchange with Gallic tribes",
+      "associated_finds": ["British gold staters (14)", "silver units (32)", "Roman republican denarii (3)", "iron helmet fragments"],
+      "imperfections": {"off_centre": true, "double_strike": false, "die_crack": false, "clipping": false, "other": "Off-centre strike on reverse, horse partially missing from flan"},
+      "current_location": "Harborough Museum, Market Harborough",
+      "provenance": [
+        {"date": "2018", "event": "metal_detecting", "location": "Hallaton, Leicestershire, UK"},
+        {"date": "2019", "event": "treasure_process", "institution": "British Museum PAS"},
+        {"date": "2020", "event": "transferred", "institution": "Harborough Museum"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Gallo-Belgic_Gold_Stater.jpg/440px-Gallo-Belgic_Gold_Stater.jpg",
+      "notes": "Cross-Channel find demonstrates Belgic trade networks. Weight below standard — possible debasement or clipping. Off-centre reverse is common in Celtic coinage."
+    },
+    {
+      "id": "FIND-BYZ-001",
+      "type_id": "BYZ_SOL",
+      "measurements": {"weight_g": 4.41, "diameter_mm": 21.2, "thickness_mm": 1.6},
+      "die_axis": 0,
+      "condition": {"wear_grade": "VF", "damage": "edge_filing", "patina": "bright"},
+      "find_location": {
+        "site_name": "Basilica of San Vitale, Ravenna",
+        "coordinates": {"lat": 44.4194, "lon": 12.1969},
+        "country": "Italy"
+      },
+      "excavation_date": "2018-05-20",
+      "scientific_dating": null,
+      "stratigraphy": "Foundation deposit beneath altar, construction phase dated to 547 AD",
+      "archaeological_context": "Intentional foundation deposit placed during consecration of the basilica, directly associated with Justinian's patronage",
+      "associated_finds": ["liturgical silver vessels", "marble revetment fragments", "glass tesserae (gold-ground mosaic)", "lead seal"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": false, "clipping": false, "other": "Edge filing on two sides — Byzantine weight adjustment practice, reducing weight by ~0.04g"},
+      "current_location": "Museo Nazionale di Ravenna",
+      "provenance": [
+        {"date": "2018", "event": "restoration_excavation", "location": "Ravenna, Italy"},
+        {"date": "2019", "event": "conservation", "institution": "Vatican Museums"},
+        {"date": "2019", "event": "returned", "institution": "Museo Nazionale di Ravenna"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Solidus-Justinian_I-sb0140.jpg/440px-Solidus-Justinian_I-sb0140.jpg",
+      "notes": "Edge filing suggests weight adjustment to exact standard. Foundation deposit context confirms Justinian's direct patronage of San Vitale."
+    },
+    {
+      "id": "FIND-BYZ-002",
+      "type_id": "BYZ_SOL",
+      "measurements": {"weight_g": 4.38, "diameter_mm": 20.8, "thickness_mm": 1.7},
+      "die_axis": 5,
+      "condition": {"wear_grade": "F", "damage": "graffiti", "patina": "dull"},
+      "find_location": {
+        "site_name": "Caesarea Maritima harbour",
+        "coordinates": {"lat": 32.5000, "lon": 34.8900},
+        "country": "Israel"
+      },
+      "excavation_date": "2015-03-28",
+      "scientific_dating": null,
+      "stratigraphy": "Harbour sediment, 6th century occupation level, warehouse district",
+      "archaeological_context": "Found in harbour sediment near Byzantine warehouse foundations, likely lost during commercial transaction at the port",
+      "associated_finds": ["amphorae (Gaza type)", "bronze weights", "glass fragments", "iron anchors"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": true, "clipping": false, "other": "Ancient graffiti scratched on reverse field (Greek letters ΠΕ), die crack across obverse legend"},
+      "current_location": "Israel Antiquities Authority, Jerusalem",
+      "provenance": [
+        {"date": "2015", "event": "underwater_survey", "location": "Caesarea, Israel"},
+        {"date": "2016", "event": "desalination_treatment", "institution": "IAA Conservation Lab"},
+        {"date": "2016", "event": "catalogued", "institution": "Israel Antiquities Authority"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Justinian_I_solidus_reverse.jpg/440px-Justinian_I_solidus_reverse.jpg",
+      "notes": "Graffiti ΠΕ possibly owner's mark or merchant's tally. Die crack indicates worn die. Harbour context demonstrates Byzantine maritime trade."
+    },
+    {
+      "id": "FIND-BYZ-003",
+      "type_id": "BYZ_SOL",
+      "measurements": {"weight_g": 4.47, "diameter_mm": 21.5, "thickness_mm": 1.5},
+      "die_axis": 355,
+      "condition": {"wear_grade": "EF", "damage": "none", "patina": "lustrous"},
+      "find_location": {
+        "site_name": "Sutton Hoo ship burial",
+        "coordinates": {"lat": 52.0893, "lon": 1.3383},
+        "country": "United Kingdom"
+      },
+      "excavation_date": "2021-09-15",
+      "scientific_dating": "Associated burial goods dated to c. 620-630 AD",
+      "stratigraphy": "Satellite burial near Mound 1, sand body stain with grave goods",
+      "archaeological_context": "Found among 37 gold coins of various origins in a purse, part of Anglo-Saxon elite burial assemblage demonstrating long-distance connections",
+      "associated_finds": ["Merovingian tremisses (28)", "gold buckle", "garnet cloisonné fittings", "silver dish"],
+      "imperfections": {"off_centre": false, "double_strike": false, "die_crack": false, "clipping": false, "other": "Piercing hole started but abandoned on edge — possibly intended for pendant conversion"},
+      "current_location": "British Museum, London",
+      "provenance": [
+        {"date": "2021", "event": "archaeological_excavation", "location": "Sutton Hoo, Suffolk, UK"},
+        {"date": "2022", "event": "conservation", "institution": "British Museum"},
+        {"date": "2023", "event": "permanent_display", "institution": "British Museum"}
+      ],
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Solidus_of_Justinian_I.jpg/440px-Solidus_of_Justinian_I.jpg",
+      "notes": "Exceptional preservation. Above-standard weight. Abandoned piercing suggests coin was valued both as currency and as jewellery/amulet. Anglo-Saxon context demonstrates wide circulation of Byzantine gold."
+    }
+  ],
+  "metadata": {
+    "database_version": "3.0",
+    "last_updated": "2026-02-22",
+    "total_finds": 14,
+    "types_represented": 5
+  }
+}
