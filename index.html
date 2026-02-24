@@ -247,6 +247,42 @@
         .type-link { color: var(--gold); cursor: pointer; font-weight: 600; }
         .type-link:hover { text-decoration: underline; }
         
+        /* Log Find */
+        .logfind-container { flex:1; overflow:auto; padding:1rem; }
+        .logfind-form-wrapper { max-width:600px; margin:0 auto; }
+        .lf-section { margin-bottom:1rem; }
+        .lf-label { display:block; font-size:12px; font-weight:600; color:var(--text2); margin-bottom:0.3rem; text-transform:uppercase; letter-spacing:0.03em; }
+        .lf-section input, .lf-section select, .lf-section textarea {
+            width:100%; padding:0.7rem 0.8rem; background:var(--bg); border:1px solid var(--border);
+            border-radius:8px; color:var(--text); font-size:15px; -webkit-appearance:none;
+        }
+        .lf-section input:focus, .lf-section select:focus, .lf-section textarea:focus { outline:none; border-color:var(--accent); }
+        .lf-section textarea { resize:vertical; font-family:inherit; }
+        .lf-row { display:flex; gap:0.8rem; }
+        .lf-half { flex:1; }
+        .lf-third { flex:1; }
+        .lf-file-input { display:none; }
+        .lf-photo-btn {
+            display:block; padding:1.2rem; text-align:center; background:var(--bg);
+            border:2px dashed var(--border); border-radius:12px; color:var(--text2);
+            font-size:15px; cursor:pointer; transition:all 0.15s;
+        }
+        .lf-photo-btn:hover, .lf-photo-btn:active { border-color:var(--accent); color:var(--accent); }
+        .lf-preview { margin-top:0.8rem; text-align:center; }
+        .lf-preview img { max-width:100%; max-height:250px; border-radius:8px; border:1px solid var(--border); margin-bottom:0.5rem; display:block; margin-left:auto; margin-right:auto; }
+        .lf-gps-row { display:flex; gap:0.5rem; align-items:stretch; }
+        .lf-gps-row input { flex:1; padding:0.7rem 0.8rem; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:15px; }
+        .lf-gps-row input:focus { outline:none; border-color:var(--accent); }
+        .lf-gps-row .btn { white-space:nowrap; font-size:14px; padding:0.7rem 1rem; }
+        .lf-submit { width:100%; padding:1rem; font-size:16px; font-weight:700; margin-top:0.5rem; border-radius:10px; }
+        .logfind-success {
+            background:rgba(72,187,120,0.15); border:1px solid var(--success); color:var(--success);
+            padding:1rem; border-radius:8px; margin-bottom:1rem; font-weight:600; text-align:center;
+        }
+        @media (max-width:500px) {
+            .lf-row { flex-direction:column; gap:0; }
+        }
+
         @media (max-width: 1024px) {
             .sidebar-toggle { display: block; }
             .main-container { position: relative; }
@@ -283,6 +319,7 @@
         <button class="tab-btn" data-tab="finds" onclick="switchTab('finds')">Finds</button>
         <button class="tab-btn" data-tab="map" onclick="switchTab('map')">Map</button>
         <button class="tab-btn" data-tab="statistics" onclick="switchTab('statistics')">Statistics</button>
+        <button class="tab-btn" data-tab="logfind" onclick="switchTab('logfind')">📷 Log Find</button>
     </div>
     
     <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
@@ -427,6 +464,108 @@
             
             <!-- Statistics View -->
             <div id="statisticsView" class="statistics-container"></div>
+            
+            <!-- Log Find View -->
+            <div id="logfindView" class="logfind-container" style="display:none">
+                <div class="logfind-form-wrapper">
+                    <h3 style="margin-bottom:1rem;color:var(--accent)">📷 Log a New Find</h3>
+                    <div id="logfindSuccess" class="logfind-success" style="display:none">
+                        ✅ Find saved successfully! <span id="logfindSuccessId"></span>
+                    </div>
+                    <form id="logfindForm" enctype="multipart/form-data">
+                        <!-- Photo -->
+                        <div class="lf-section">
+                            <label class="lf-label">Coin Photo</label>
+                            <div class="lf-photo-area">
+                                <input type="file" accept="image/*" capture="environment" id="lfPhoto" class="lf-file-input">
+                                <label for="lfPhoto" class="lf-photo-btn">📸 Take Photo / Choose Image</label>
+                                <div id="lfPreview" class="lf-preview" style="display:none">
+                                    <img id="lfPreviewImg" src="" alt="Preview">
+                                    <button type="button" class="btn btn-sm danger" onclick="clearPhoto()">✕ Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Basic Info -->
+                        <div class="lf-section">
+                            <label class="lf-label">Coin Name / Description *</label>
+                            <input type="text" id="lfName" required placeholder="e.g. Roman Denarius of Trajan">
+                        </div>
+                        <div class="lf-row">
+                            <div class="lf-section lf-half">
+                                <label class="lf-label">Denomination</label>
+                                <input type="text" id="lfDenom" placeholder="e.g. Denarius">
+                            </div>
+                            <div class="lf-section lf-half">
+                                <label class="lf-label">Material</label>
+                                <select id="lfMaterial">
+                                    <option value="">Select...</option>
+                                    <option>Gold</option><option>Silver</option><option>Bronze</option><option>Copper</option><option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Measurements -->
+                        <div class="lf-row">
+                            <div class="lf-section lf-third">
+                                <label class="lf-label">Weight (g)</label>
+                                <input type="number" id="lfWeight" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="lf-section lf-third">
+                                <label class="lf-label">Diameter (mm)</label>
+                                <input type="number" id="lfDiameter" step="0.1" placeholder="0.0">
+                            </div>
+                            <div class="lf-section lf-third">
+                                <label class="lf-label">Thickness (mm)</label>
+                                <input type="number" id="lfThickness" step="0.1" placeholder="0.0">
+                            </div>
+                        </div>
+                        <div class="lf-row">
+                            <div class="lf-section lf-half">
+                                <label class="lf-label">Die Axis (°)</label>
+                                <input type="number" id="lfDieAxis" min="0" max="360" placeholder="0-360">
+                            </div>
+                            <div class="lf-section lf-half">
+                                <label class="lf-label">Wear Grade</label>
+                                <select id="lfGrade">
+                                    <option value="">Select...</option>
+                                    <option value="AU">AU (About Uncirculated)</option>
+                                    <option value="EF">EF (Extremely Fine)</option>
+                                    <option value="VF">VF (Very Fine)</option>
+                                    <option value="F">F (Fine)</option>
+                                    <option value="G">G (Good)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Location -->
+                        <div class="lf-section">
+                            <label class="lf-label">Site Name</label>
+                            <input type="text" id="lfSite" placeholder="e.g. Field near Roman fort">
+                        </div>
+                        <div class="lf-section">
+                            <label class="lf-label">Country</label>
+                            <input type="text" id="lfCountry" placeholder="e.g. United Kingdom">
+                        </div>
+                        <div class="lf-section">
+                            <label class="lf-label">GPS Coordinates</label>
+                            <div class="lf-gps-row">
+                                <input type="number" id="lfLat" step="any" placeholder="Latitude">
+                                <input type="number" id="lfLon" step="any" placeholder="Longitude">
+                                <button type="button" class="btn primary" onclick="getGPS()" id="gpsBtn">📍 Get Location</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Notes -->
+                        <div class="lf-section">
+                            <label class="lf-label">Notes</label>
+                            <textarea id="lfNotes" rows="3" placeholder="Additional observations..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn primary lf-submit" id="lfSubmitBtn">💾 Save Find</button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
     
@@ -617,6 +756,7 @@ function switchTab(tab) {
     document.getElementById('findsView').style.display = tab === 'finds' ? '' : 'none';
     document.getElementById('mapView').style.display = tab === 'map' ? '' : 'none';
     document.getElementById('statisticsView').style.display = tab === 'statistics' ? '' : 'none';
+    document.getElementById('logfindView').style.display = tab === 'logfind' ? '' : 'none';
     document.getElementById('comparisonView').style.display = 'none';
     renderCurrentView();
 }
@@ -1190,6 +1330,95 @@ function downloadFile(content, filename, type) {
     const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
     URL.revokeObjectURL(url);
 }
+
+// ═══════════════════════════════════════════
+// LOG FIND
+// ═══════════════════════════════════════════
+document.getElementById('lfPhoto').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        document.getElementById('lfPreviewImg').src = ev.target.result;
+        document.getElementById('lfPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+});
+
+function clearPhoto() {
+    document.getElementById('lfPhoto').value = '';
+    document.getElementById('lfPreview').style.display = 'none';
+    document.getElementById('lfPreviewImg').src = '';
+}
+
+function getGPS() {
+    const btn = document.getElementById('gpsBtn');
+    btn.textContent = '⏳ Getting...';
+    btn.disabled = true;
+    navigator.geolocation.getCurrentPosition(
+        pos => {
+            document.getElementById('lfLat').value = pos.coords.latitude.toFixed(6);
+            document.getElementById('lfLon').value = pos.coords.longitude.toFixed(6);
+            btn.textContent = '📍 Get Location';
+            btn.disabled = false;
+        },
+        err => {
+            alert('Could not get location: ' + err.message);
+            btn.textContent = '📍 Get Location';
+            btn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+}
+
+document.getElementById('logfindForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('lfSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Saving...';
+    
+    const fd = new FormData();
+    const photo = document.getElementById('lfPhoto').files[0];
+    if (photo) fd.append('image', photo);
+    fd.append('name', document.getElementById('lfName').value);
+    fd.append('denomination', document.getElementById('lfDenom').value);
+    fd.append('material', document.getElementById('lfMaterial').value);
+    fd.append('weight_g', document.getElementById('lfWeight').value);
+    fd.append('diameter_mm', document.getElementById('lfDiameter').value);
+    fd.append('thickness_mm', document.getElementById('lfThickness').value);
+    fd.append('die_axis', document.getElementById('lfDieAxis').value);
+    fd.append('wear_grade', document.getElementById('lfGrade').value);
+    fd.append('site_name', document.getElementById('lfSite').value);
+    fd.append('country', document.getElementById('lfCountry').value);
+    fd.append('lat', document.getElementById('lfLat').value);
+    fd.append('lon', document.getElementById('lfLon').value);
+    fd.append('notes', document.getElementById('lfNotes').value);
+    
+    try {
+        const res = await fetch('/api/finds', { method: 'POST', body: fd });
+        if (!res.ok) throw new Error('Server error ' + res.status);
+        const created = await res.json();
+        
+        // Show success
+        document.getElementById('logfindSuccessId').textContent = '— ID: ' + created.id;
+        document.getElementById('logfindSuccess').style.display = 'block';
+        
+        // Clear form
+        document.getElementById('logfindForm').reset();
+        clearPhoto();
+        
+        // Add to local data so it shows in Finds tab
+        finds.push(created);
+        filteredFinds = [...finds];
+        applyFilters();
+        
+        setTimeout(() => { document.getElementById('logfindSuccess').style.display = 'none'; }, 5000);
+    } catch(err) {
+        alert('Failed to save: ' + err.message);
+    }
+    btn.disabled = false;
+    btn.textContent = '💾 Save Find';
+});
 
 // ═══════════════════════════════════════════
 // EVENT LISTENERS
