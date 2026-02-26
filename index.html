@@ -763,8 +763,8 @@ function switchTab(tab) {
     document.getElementById('homeView').style.display = tab === 'home' ? '' : 'none';
     document.getElementById('typesView').style.display = tab === 'types' ? '' : 'none';
     document.getElementById('findsView').style.display = tab === 'finds' ? '' : 'none';
-    document.getElementById('mapView').style.display = tab === 'map' ? '' : 'none';
-    document.getElementById('statisticsView').style.display = tab === 'statistics' ? '' : 'none';
+    document.getElementById('mapView').style.display = tab === 'map' ? 'block' : 'none';
+    document.getElementById('statisticsView').style.display = tab === 'statistics' ? 'block' : 'none';
     document.getElementById('logfindView').style.display = tab === 'logfind' ? '' : 'none';
     document.getElementById('comparisonView').style.display = 'none';
     renderCurrentView();
