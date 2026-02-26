@@ -315,7 +315,8 @@
     </div>
     
     <div class="tab-bar">
-        <button class="tab-btn active" data-tab="types" onclick="switchTab('types')">Coin Types</button>
+        <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">Home</button>
+        <button class="tab-btn" data-tab="types" onclick="switchTab('types')">Coin Types</button>
         <button class="tab-btn" data-tab="finds" onclick="switchTab('finds')">Finds</button>
         <button class="tab-btn" data-tab="map" onclick="switchTab('map')">Map</button>
         <button class="tab-btn" data-tab="statistics" onclick="switchTab('statistics')">Statistics</button>
@@ -369,15 +370,6 @@
                 </div>
             </div>
             <div class="filter-section">
-                <h3>Rarity (Types)</h3>
-                <div class="filter-group">
-                    <div class="range-inputs">
-                        <input type="number" id="rarityMin" placeholder="Min" step="0.1" min="0" max="10">
-                        <input type="number" id="rarityMax" placeholder="Max" step="0.1" min="0" max="10">
-                    </div>
-                </div>
-            </div>
-            <div class="filter-section">
                 <h3>Authority</h3>
                 <div class="filter-group">
                     <select id="authorityFilter"><option value="">All</option></select>
@@ -416,8 +408,18 @@
                 <button class="btn btn-sm primary" onclick="showComparison()">Compare Selected</button>
             </div>
             
+            <!-- Home View -->
+            <div id="homeView" style="flex:1;overflow:auto;padding:2rem;">
+                <div style="max-width:700px;margin:0 auto;text-align:center;">
+                    <div style="font-size:3rem;margin-bottom:0.5rem;">🪙</div>
+                    <h1 style="font-size:2.2rem;font-weight:700;margin-bottom:0.5rem;letter-spacing:-0.02em;">Coin<span style="color:var(--gold)">Soft</span></h1>
+                    <p style="font-size:1.1rem;color:var(--text2);margin-bottom:2.5rem;">Welcome to CoinSoft, your archaeological coin database</p>
+                    <div id="homeStats" class="stats-grid" style="text-align:left;"></div>
+                </div>
+            </div>
+
             <!-- Types View -->
-            <div id="typesView" class="table-container">
+            <div id="typesView" class="table-container" style="display:none">
                 <div class="loading-overlay" id="loadingSpinner"><div class="spinner"></div><div style="color:var(--text2)">Loading database...</div></div>
                 <table class="data-table" id="typesTable" style="display:none">
                     <thead><tr>
@@ -429,8 +431,12 @@
                         <th class="sortable" data-field="material">Material</th>
                         <th class="sortable" data-field="denomination">Denomination</th>
                         <th class="sortable" data-field="mint">Mint</th>
-                        <th class="sortable" data-field="rarity_index">Rarity</th>
-                        <th>Finds</th>
+                        <th class="sortable" data-field="fineness">Fineness</th>
+                        <th class="sortable" data-field="_avg_weight">Avg Weight</th>
+                        <th class="sortable" data-field="_avg_diameter">Avg Diameter</th>
+                        <th class="sortable" data-field="obverse.description">Obverse</th>
+                        <th class="sortable" data-field="reverse.description">Reverse</th>
+                        <th class="sortable" data-field="_finds_count">Finds</th>
                     </tr></thead>
                     <tbody id="typesBody"></tbody>
                 </table>
@@ -446,11 +452,16 @@
                         <th class="sortable" data-field="type_id" data-table="finds">Type</th>
                         <th class="sortable" data-field="measurements.weight_g" data-table="finds">Weight</th>
                         <th class="sortable" data-field="measurements.diameter_mm" data-table="finds">Diameter</th>
+                        <th class="sortable" data-field="measurements.thickness_mm" data-table="finds">Thickness</th>
                         <th class="sortable" data-field="die_axis" data-table="finds">Die Axis</th>
                         <th class="sortable" data-field="condition.wear_grade" data-table="finds">Grade</th>
+                        <th class="sortable" data-field="condition.patina" data-table="finds">Patina</th>
+                        <th class="sortable" data-field="condition.damage" data-table="finds">Damage</th>
                         <th class="sortable" data-field="find_location.site_name" data-table="finds">Site</th>
                         <th class="sortable" data-field="find_location.country" data-table="finds">Country</th>
                         <th class="sortable" data-field="excavation_date" data-table="finds">Excavation</th>
+                        <th class="sortable" data-field="current_location" data-table="finds">Location</th>
+                        <th class="sortable" data-field="notes" data-table="finds">Notes</th>
                     </tr></thead>
                     <tbody id="findsBody"></tbody>
                 </table>
@@ -585,7 +596,7 @@
 // ═══════════════════════════════════════════
 let coinTypes = [], finds = [], filteredTypes = [], filteredFinds = [];
 let selectedFinds = [];
-let currentTab = 'types';
+let currentTab = 'home';
 let typeSort = { field: null, dir: 'asc' };
 let findSort = { field: null, dir: 'asc' };
 let quickSearchTerm = '';
@@ -642,7 +653,8 @@ async function loadData() {
         populateFilters();
         document.getElementById('loadingSpinner').style.display = 'none';
         document.getElementById('typesTable').style.display = '';
-        renderCurrentView();
+        renderHome();
+        updateStatsBar();
         updateStatsBar();
     } catch(e) {
         console.error('Load failed:', e);
@@ -668,8 +680,6 @@ function applyFilters() {
     const diameterMin = document.getElementById('diameterMin').value;
     const diameterMax = document.getElementById('diameterMax').value;
     const authority = document.getElementById('authorityFilter').value;
-    const rarityMin = document.getElementById('rarityMin').value;
-    const rarityMax = document.getElementById('rarityMax').value;
     const condition = document.getElementById('conditionFilter').value;
     const materials = [...document.querySelectorAll('[id^="mat-"]:checked')].map(c => c.value);
     
@@ -685,8 +695,6 @@ function applyFilters() {
         if (yearMax && (t.date_range.end_year || t.date_range.start_year) > +yearMax) return false;
         if (authority && t.ruler_authority !== authority) return false;
         if (materials.length && !materials.includes(t.material)) return false;
-        if (rarityMin && t.rarity_index < +rarityMin) return false;
-        if (rarityMax && t.rarity_index > +rarityMax) return false;
         if (weightMin) { const r = t.typical_weight_range; if (r.max_g < +weightMin) return false; }
         if (weightMax) { const r = t.typical_weight_range; if (r.min_g > +weightMax) return false; }
         if (diameterMin) { const r = t.typical_diameter_range; if (r.max_mm < +diameterMin) return false; }
@@ -737,7 +745,7 @@ function reapplySort() {
 }
 
 function clearFilters() {
-    ['generalSearch','yearMin','yearMax','weightMin','weightMax','diameterMin','diameterMax','rarityMin','rarityMax'].forEach(id => document.getElementById(id).value = '');
+    ['generalSearch','yearMin','yearMax','weightMin','weightMax','diameterMin','diameterMax'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('authorityFilter').value = '';
     document.getElementById('conditionFilter').value = '';
     document.getElementById('quickSearch').value = '';
@@ -752,6 +760,7 @@ function clearFilters() {
 function switchTab(tab) {
     currentTab = tab;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.getElementById('homeView').style.display = tab === 'home' ? '' : 'none';
     document.getElementById('typesView').style.display = tab === 'types' ? '' : 'none';
     document.getElementById('findsView').style.display = tab === 'finds' ? '' : 'none';
     document.getElementById('mapView').style.display = tab === 'map' ? '' : 'none';
@@ -762,10 +771,32 @@ function switchTab(tab) {
 }
 
 function renderCurrentView() {
-    if (currentTab === 'types') renderTypes();
+    if (currentTab === 'home') renderHome();
+    else if (currentTab === 'types') renderTypes();
     else if (currentTab === 'finds') renderFinds();
     else if (currentTab === 'map') renderMap();
     else if (currentTab === 'statistics') renderStatistics();
+}
+
+function renderHome() {
+    const matCounts = {}; coinTypes.forEach(t => matCounts[t.material] = (matCounts[t.material]||0)+1);
+    const maxMat = Math.max(...Object.values(matCounts), 1);
+    document.getElementById('homeStats').innerHTML = `
+        <div class="stat-card">
+            <h4>Quick Stats</h4>
+            <div class="stat-row"><span class="label">Total Coin Types</span><span class="value">${coinTypes.length}</span></div>
+            <div class="stat-row"><span class="label">Total Finds</span><span class="value">${finds.length}</span></div>
+        </div>
+        <div class="stat-card">
+            <h4>Materials Breakdown</h4>
+            ${Object.entries(matCounts).sort((a,b)=>b[1]-a[1]).map(([m,c]) => `
+                <div class="stat-bar">
+                    <span class="stat-bar-label"><span class="${materialClass(m)}">${m}</span></span>
+                    <div class="stat-bar-fill" style="width:${c/maxMat*120}px;background:${m==='Gold'?'var(--gold)':m==='Silver'?'var(--silver)':'var(--bronze)'}"></div>
+                    <span class="stat-bar-value">${c}</span>
+                </div>`).join('')}
+        </div>
+    `;
 }
 
 // ═══════════════════════════════════════════
@@ -798,9 +829,14 @@ function updateStatsBar() {
 function renderTypes() {
     const types = getDisplayTypes();
     const tbody = document.getElementById('typesBody');
-    if (!types.length) { tbody.innerHTML = '<tr><td colspan="10" class="no-data">No types match filters</td></tr>'; return; }
+    if (!types.length) { tbody.innerHTML = '<tr><td colspan="14" class="no-data">No types match filters</td></tr>'; return; }
     tbody.innerHTML = types.map(t => {
-        const fc = getFindsForType(t.id).length;
+        const tf = getFindsForType(t.id);
+        const fc = tf.length;
+        const avgW = fc ? (tf.reduce((s,f)=>s+f.measurements.weight_g,0)/fc).toFixed(2)+'g' : (t.typical_weight_range ? t.typical_weight_range.min_g+'–'+t.typical_weight_range.max_g+'g' : '—');
+        const avgD = fc ? (tf.reduce((s,f)=>s+f.measurements.diameter_mm,0)/fc).toFixed(1)+'mm' : (t.typical_diameter_range ? t.typical_diameter_range.min_mm+'–'+t.typical_diameter_range.max_mm+'mm' : '—');
+        const wLabel = fc ? `avg of ${fc}` : 'type range';
+        const dLabel = fc ? `avg of ${fc}` : 'type range';
         return `<tr>
             <td>${imgTag(t.image, 'coin-thumb', t.name)}</td>
             <td><span class="coin-id" onclick="showTypeDetail('${t.id}')">${t.id}</span></td>
@@ -810,7 +846,11 @@ function renderTypes() {
             <td><span class="${materialClass(t.material)}">${t.material}</span></td>
             <td>${t.denomination}</td>
             <td>${t.mint}</td>
-            <td><span class="badge ${t.rarity_index > 7 ? 'high' : t.rarity_index > 5 ? 'medium' : 'low'}">${t.rarity_index}</span></td>
+            <td>${t.fineness != null ? (t.fineness*100).toFixed(0)+'%' : '—'}</td>
+            <td title="${wLabel}">${avgW}</td>
+            <td title="${dLabel}">${avgD}</td>
+            <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(t.obverse?.description||'').replace(/"/g,'&quot;')}">${t.obverse?.description || '—'}</td>
+            <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(t.reverse?.description||'').replace(/"/g,'&quot;')}">${t.reverse?.description || '—'}</td>
             <td>${fc}</td>
         </tr>`;
     }).join('');
@@ -822,7 +862,7 @@ function renderTypes() {
 function renderFinds() {
     const fds = getDisplayFinds();
     const tbody = document.getElementById('findsBody');
-    if (!fds.length) { tbody.innerHTML = '<tr><td colspan="11" class="no-data">No finds match filters</td></tr>'; return; }
+    if (!fds.length) { tbody.innerHTML = '<tr><td colspan="16" class="no-data">No finds match filters</td></tr>'; return; }
     tbody.innerHTML = fds.map(f => {
         const type = getTypeById(f.type_id);
         const sel = selectedFinds.includes(f.id);
@@ -833,11 +873,16 @@ function renderFinds() {
             <td><span class="type-link" onclick="showTypeDetail('${f.type_id}')">${type ? type.name : f.type_id}</span></td>
             <td>${f.measurements.weight_g}g</td>
             <td>${f.measurements.diameter_mm}mm</td>
+            <td>${f.measurements.thickness_mm != null ? f.measurements.thickness_mm+'mm' : '—'}</td>
             <td>${f.die_axis}°</td>
             <td><span class="badge grade">${f.condition.wear_grade}</span></td>
+            <td>${f.condition.patina || '—'}</td>
+            <td>${f.condition.damage || '—'}</td>
             <td>${f.find_location.site_name}</td>
             <td>${f.find_location.country}</td>
             <td>${f.excavation_date}</td>
+            <td>${f.current_location || '—'}</td>
+            <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(f.notes||'').replace(/"/g,'&quot;')}">${f.notes || '—'}</td>
         </tr>`;
     }).join('');
     updateStatsBar();
@@ -878,7 +923,20 @@ function sortColumn(th) {
     
     const arr = isFinds ? filteredFinds : filteredTypes;
     arr.sort((a, b) => {
-        let va = getNestedValue(a, field), vb = getNestedValue(b, field);
+        let va, vb;
+        if (field === '_finds_count') {
+            va = getFindsForType(a.id).length; vb = getFindsForType(b.id).length;
+        } else if (field === '_avg_weight') {
+            const fa = getFindsForType(a.id), fb = getFindsForType(b.id);
+            va = fa.length ? fa.reduce((s,f)=>s+f.measurements.weight_g,0)/fa.length : a.typical_weight_range?.min_g||0;
+            vb = fb.length ? fb.reduce((s,f)=>s+f.measurements.weight_g,0)/fb.length : b.typical_weight_range?.min_g||0;
+        } else if (field === '_avg_diameter') {
+            const fa = getFindsForType(a.id), fb = getFindsForType(b.id);
+            va = fa.length ? fa.reduce((s,f)=>s+f.measurements.diameter_mm,0)/fa.length : a.typical_diameter_range?.min_mm||0;
+            vb = fb.length ? fb.reduce((s,f)=>s+f.measurements.diameter_mm,0)/fb.length : b.typical_diameter_range?.min_mm||0;
+        } else {
+            va = getNestedValue(a, field); vb = getNestedValue(b, field);
+        }
         if (va == null) va = ''; if (vb == null) vb = '';
         let c = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb), undefined, {numeric: true});
         return sort.dir === 'asc' ? c : -c;
@@ -957,7 +1015,7 @@ function showTypeDetail(id) {
                     <tr><td>Date Range:</td><td>${formatDateRange(t.date_range)} (${t.date_range.certainty} certainty)</td></tr>
                     <tr><td>Mint:</td><td>${t.mint}</td></tr>
                     <tr><td>Material:</td><td><span class="${materialClass(t.material)}">${t.material}</span> (${(t.fineness*100).toFixed(0)}% pure)</td></tr>
-                    <tr><td>Rarity:</td><td><span class="badge ${t.rarity_index > 7 ? 'high' : t.rarity_index > 5 ? 'medium' : 'low'}">${t.rarity_index} / 10</span></td></tr>
+                    <tr><td>Finds:</td><td>${getFindsForType(t.id).length}</td></tr>
                 </table>
             </div>
             <div class="detail-section">
@@ -1223,9 +1281,8 @@ function renderStatistics() {
     const diameters = fds.map(f => f.measurements.diameter_mm);
     const avg = arr => arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2) : '—';
     
-    const rarBuckets = {'1-3': 0, '4-6': 0, '7-8': 0, '9-10': 0};
-    types.forEach(t => { const r = t.rarity_index; if (r<=3) rarBuckets['1-3']++; else if (r<=6) rarBuckets['4-6']++; else if (r<=8) rarBuckets['7-8']++; else rarBuckets['9-10']++; });
-    const maxRar = Math.max(...Object.values(rarBuckets), 1);
+    const findsByType = {}; types.forEach(t => { const fc = fds.filter(f => f.type_id === t.id).length; findsByType[t.name] = fc; });
+    const maxFindsType = Math.max(...Object.values(findsByType), 1);
     
     // Per-type variance
     let typeVarianceHtml = '';
@@ -1281,11 +1338,11 @@ function renderStatistics() {
                     </div>`).join('')}
             </div>
             <div class="stat-card">
-                <h4>Rarity Distribution</h4>
-                ${Object.entries(rarBuckets).map(([l,c]) => `
+                <h4>Finds per Type</h4>
+                ${Object.entries(findsByType).sort((a,b)=>b[1]-a[1]).map(([n,c]) => `
                     <div class="stat-bar">
-                        <span class="stat-bar-label">${l}</span>
-                        <div class="stat-bar-fill" style="width:${c/maxRar*120}px;background:var(--accent)"></div>
+                        <span class="stat-bar-label">${n}</span>
+                        <div class="stat-bar-fill" style="width:${c/maxFindsType*120}px;background:var(--accent)"></div>
                         <span class="stat-bar-value">${c}</span>
                     </div>`).join('')}
             </div>
@@ -1308,9 +1365,9 @@ function exportData(format) {
         const data = getDisplayTypes();
         if (format === 'json') downloadFile(JSON.stringify(data, null, 2), 'coinsoft_types.json', 'application/json');
         else {
-            const headers = ['ID','Name','Authority','Start_Year','End_Year','Material','Denomination','Mint','Rarity','Weight_Min','Weight_Max','Diameter_Min','Diameter_Max'];
+            const headers = ['ID','Name','Authority','Start_Year','End_Year','Material','Denomination','Mint','Fineness','Weight_Min','Weight_Max','Diameter_Min','Diameter_Max','Finds'];
             let csv = headers.join(',') + '\n';
-            data.forEach(t => csv += [t.id,`"${t.name}"`,`"${t.ruler_authority}"`,t.date_range.start_year,t.date_range.end_year,t.material,t.denomination,`"${t.mint}"`,t.rarity_index,t.typical_weight_range.min_g,t.typical_weight_range.max_g,t.typical_diameter_range.min_mm,t.typical_diameter_range.max_mm].join(',')+'\n');
+            data.forEach(t => csv += [t.id,`"${t.name}"`,`"${t.ruler_authority}"`,t.date_range.start_year,t.date_range.end_year,t.material,t.denomination,`"${t.mint}"`,t.fineness,t.typical_weight_range.min_g,t.typical_weight_range.max_g,t.typical_diameter_range.min_mm,t.typical_diameter_range.max_mm,getFindsForType(t.id).length].join(',')+'\n');
             downloadFile(csv, 'coinsoft_types.csv', 'text/csv');
         }
     } else {
@@ -1429,7 +1486,7 @@ const debouncedQuickSearch = debounce(() => { quickSearchTerm = document.getElem
 document.addEventListener('DOMContentLoaded', () => {
     loadData();
     
-    ['generalSearch','yearMin','yearMax','weightMin','weightMax','diameterMin','diameterMax','rarityMin','rarityMax'].forEach(id =>
+    ['generalSearch','yearMin','yearMax','weightMin','weightMax','diameterMin','diameterMax'].forEach(id =>
         document.getElementById(id).addEventListener('input', debouncedFilter));
     ['authorityFilter','conditionFilter'].forEach(id =>
         document.getElementById(id).addEventListener('change', applyFilters));
